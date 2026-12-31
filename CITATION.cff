@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the research draft and include the release URL and version used."
+title: "Q8-CA: QuatLab and verification programs"
+type: software
+authors:
+  - name: "JeongDH"
+version: "1.1"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Quaternionic Cellular Automata: Classification, Periodic Configurations and Concentration of the Eventual Period"
+  authors:
+    - name: "JeongDH"
+  year: 2026
+  version: "1.1"
+  notes: "Research draft. Not peer reviewed. See Appendix D for the AI disclosure."

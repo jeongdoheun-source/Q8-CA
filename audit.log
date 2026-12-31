@@ -1,0 +1,5 @@
+Trace identities and rational error bounds passed
+1,536 candidates, 16 disjoint classes; 15 strict contradictions verified
+Time-ratio words vs formula: both signs, widths 1..256
+96 tables regenerated; wave identities and 2304 spatial graph counts passed
+392 exhaustive state graph tests passed; (sign,eta bit) multiplicities: Counter({(-1, 0): 24, (1, 0): 24, (-1, 1): 24, (1, 1): 24})

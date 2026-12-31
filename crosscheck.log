@@ -1,0 +1,4 @@
+PASS all 96 distinct tables, SymPy 1.14.0
+PASS local propagation, stabilization, 64 x 64 characteristic polynomials
+PASS two block tests with both comparison signs, mismatch mass = 117649/262144
+Lower bound for N=120: 0.9922330550210706

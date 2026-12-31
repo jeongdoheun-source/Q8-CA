@@ -1,0 +1,2719 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0e13">
+<title>QuatLab · 비가환 사원수 1차원 셀룰러 오토마타</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0c0e13;--panel:#15181f;--line:#2b2f39;--control:#101219;
+  --fg:#f2f3f9;--muted:#a4a9ba;--faint:#949aad;--purple:#aa96ff;--accent:#8d71ff;
+  --mint:#51e5cd;--pink:#ff79a5;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --pad:clamp(18px,1.72vw,27px);--radius:17px;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;
+  font-synthesis:weight style;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-size:1rem;letter-spacing:-.022em;word-break:keep-all}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:none;min-width:0;padding:0}
+button,select,input[type=range]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .15s,background-color .15s,border-color .15s,filter .15s;white-space:nowrap}
+button:disabled{opacity:.38;cursor:default}
+button:not(:disabled):active{filter:brightness(.85)}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid #b7a9ff;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+svg{flex:none;display:block}
+.ic{width:1.17rem;height:1.17rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shell{width:min(94%,1480px);margin-inline:auto}
+.mast{border-bottom:1px solid #232630}
+.mast-in,.brand,.mast-actions,.section-head,h2,.playback,.init-line,.legend,.view-actions,.overline,.key,.between{display:flex;align-items:center}
+.mast-in{min-height:78px;gap:22px}
+.brand{gap:11px;letter-spacing:-1.1px;font-family:Arial,sans-serif;font-size:1.58rem}
+.brand strong{font-weight:750}
+.brand svg{width:32px;height:32px}
+h1{color:#b2b7c5;font-size:.97rem;font-weight:500;border-left:1px solid #353844;line-height:1.25;padding-left:22px}
+.mast-actions{margin-left:auto;gap:13px}
+.btn,.square,.transport-btn{font-size:.9rem;font-weight:550;border-radius:9px;padding:0 15px;height:40px;color:#dfe2ed;line-height:1}
+.bare{color:#bfc4d2}
+.outline,.square{border:1px solid #343945;background:#1b1e26}
+.square{width:38px;height:38px;padding:0;flex:none;color:#bac0d0}
+.bare:hover,.transport-btn:hover{color:white;background:#232730}
+.outline:hover,.square:hover,.compact:hover{background:#292d39;border-color:#494f61;color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,1fr) clamp(326px,26.2vw,386px);gap:clamp(16px,1.55vw,26px);padding-block:clamp(22px,3.3vh,40px) 32px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0;overflow:hidden}
+.viewer{display:flex;flex-direction:column;min-height:0}
+.datahead{display:flex;align-items:center;padding:22px var(--pad) 15px;gap:clamp(16px,1.6vw,27px)}
+.formula-block{min-width:0;margin-right:auto}
+.overline,.row-head,.label{font-size:.88rem;color:var(--muted);font-weight:500;line-height:1.45}
+.overline{gap:6px}
+.overline .ic{width:16px;height:16px}
+.formula{display:flex;align-items:center;gap:.35em;min-height:38px;margin-top:4px;white-space:nowrap;font-size:clamp(1.3rem,1.88vw,1.87rem);letter-spacing:.01em;line-height:1;font-family:"Cambria Math",Cambria,"Times New Roman","Liberation Serif",serif}
+.scripted{display:inline-grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;align-items:center;column-gap:1px}
+.scripted>i{grid-row:1/3;align-self:center;font-size:1.12em}
+.scripted>span{font-size:.59em;text-align:left;line-height:1.04}
+.op{color:#aeb5c9;font-size:.88em}
+.snap{font-style:normal;font-size:.85em;font-weight:500;letter-spacing:.01em}
+.rule-exp{display:inline-flex;align-items:baseline;gap:.27em}
+.rule-exp i{font-style:italic}
+.co{font-weight:500;margin-inline:1px}
+.t0{color:#b49bff}.t1{color:var(--mint)}.t2{color:var(--pink)}
+.period{flex-direction:column;align-items:flex-start;gap:5px;font-size:1rem;min-width:90px;text-align:left;color:#dee1eb}
+.period:hover .overline{color:#e0e2ef}
+#period{font-size:1.08rem;font-weight:650;line-height:1.6rem}
+#period.detected{color:var(--mint)}
+.view-actions{gap:8px;border-left:1px solid #303440;padding-left:clamp(14px,1.6vw,26px)}
+#toggleGrid[aria-pressed=true]{color:#baa9ff;background:#29243d;border-color:#4a4068}
+.plot{--x:34px;--y:25px;position:relative;margin:0 var(--pad) 0 calc(var(--pad) - 5px);padding:var(--y) 0 0 var(--x);display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+.field{position:relative;isolation:isolate;width:100%;aspect-ratio:1.92;flex:1 0 auto;background:#0b0d13;min-height:clamp(340px,43vh,550px);overflow:hidden;border-radius:7px;box-shadow:0 0 0 1px #303543}
+canvas{display:block}
+#canvas{width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:pan-y pinch-zoom}
+#canvas:focus-visible{outline-offset:-2px}
+.ticks{position:absolute;font:500 .78rem/1 var(--mono);color:var(--faint);letter-spacing:-.03em;pointer-events:none}
+.xticks{top:0;left:var(--x);right:0;height:var(--y)}
+.yticks{left:0;top:var(--y);bottom:0;width:var(--x)}
+.ticks span{position:absolute}
+.xticks span{top:2px;transform:translateX(-50%)}
+.yticks span{right:11px;transform:translateY(-50%)}
+#focusCell{pointer-events:none;position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 1px #000,0 0 0 2px #ffffff52;min-width:3px;min-height:3px}
+#tip{position:absolute;z-index:1;background:#191d28fa;box-shadow:0 5px 25px #0006;color:#eef1ff;pointer-events:none;border:1px solid #555c72;border-radius:8px;font:500 .86rem/1.3 var(--mono);gap:9px;padding:9px 11px;letter-spacing:-.01em}
+#tip b{font-size:1rem}
+#tip .swatch{margin-left:3px}
+#tip.pinned{pointer-events:auto;cursor:pointer}
+.legend{justify-content:center;gap:clamp(18px,2.25vw,39px);padding:20px var(--pad) 22px;flex-wrap:wrap}
+.key{gap:8px;font:500 1rem/1.3 var(--mono);color:#dce0ec;white-space:nowrap}
+.swatch{display:inline-block;width:14px;height:14px;background:var(--color);border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff25;flex:none}
+.s0{box-shadow:inset 0 0 0 1px #697086}
+.transport{display:flex;align-items:center;gap:clamp(14px,1.55vw,24px);border-top:1px solid var(--line);padding:17px var(--pad)}
+.playback{gap:7px}
+.transport-btn{padding:0;width:32px;color:#c9cddd}
+.transport-btn .ic{width:20px;height:20px;stroke-width:2.15}
+.play{width:43px;height:43px;background:#a78eff;border-radius:50%;color:#151127;flex:none}
+.play:hover,.primary:hover,.find:hover{filter:brightness(1.09)}
+.play .ic{width:20px;height:20px}
+.select{display:block;position:relative;min-width:0}
+.select select{appearance:none;-webkit-appearance:none;width:100%;height:42px;padding:0 32px 0 13px;border-radius:9px;border:1px solid #323744;background:var(--control);font-size:.93rem;font-weight:500}
+.select>.ic{position:absolute;pointer-events:none;right:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#a1a8b9;stroke-width:2.25}
+.select select:hover,.number:focus-within{border-color:#636b7e}
+.speed select{font:550 .9rem/1 var(--mono);height:35px;padding:0 23px 0 7px;min-width:72px;text-align:center;background:#1c2029}
+.speed>.ic{right:7px}
+#timeline{--pos:100%;appearance:none;-webkit-appearance:none;flex:1;width:0;height:26px;background:transparent;min-width:40px;margin:0;accent-color:var(--purple)}
+#timeline::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,#a38aff var(--pos),#393d4d var(--pos));border-radius:8px}
+#timeline::-moz-range-track{height:5px;background:linear-gradient(to right,#a38aff var(--pos),#393d4d var(--pos));border-radius:8px}
+#timeline::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;background:#c2afff;width:14px;height:14px;border:2px solid #bca7ff;margin-top:-4.5px;border-radius:50%;box-shadow:0 1px 4px #15112466}
+#timeline::-moz-range-thumb{background:#c2afff;width:14px;height:14px;border:none;border-radius:50%}
+.counter{display:flex;gap:6px;align-items:center;color:#b2b7c8;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter b{color:#e6e3ff;font-weight:600}
+.counter span:first-of-type{color:#737b91}
+.settings{min-width:0;display:flex;flex-direction:column;gap:16px}
+.config{display:flex;flex-direction:column;flex:1 0 auto;padding:0 var(--pad)}
+.config-part{display:flex;flex:1 0 auto;justify-content:center;flex-direction:column;padding-block:21px 23px;gap:19px}
+.section-head,.between{justify-content:space-between;gap:8px}
+h2{font-size:1.075rem;font-weight:650;gap:9px;letter-spacing:-.035em}
+h2>.ic{width:20px;height:20px;color:var(--purple)}
+.compact{height:34px;padding:0 11px;font-size:.84rem;gap:6px}
+.compact .ic{width:16px;height:16px}
+#random{border:1px solid #403858;color:#c2b3ff;background:#262338}
+#random:hover{background:#35304c}
+#reset{padding-inline:8px;margin-right:-6px;color:var(--muted)}
+.rule-table{display:grid;grid-template-columns:1fr 1.15fr 1.94fr;column-gap:10px;row-gap:10px;align-items:center}
+.row-head{font-size:.84rem;text-align:center;margin-bottom:1px}
+.row-head:first-child{text-align:left}
+.neighbor{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.9rem;color:#d9dce7}
+.neighbor b{font:italic 600 1.05rem/1.5 "Times New Roman",serif;display:inline-block;width:15px;text-align:center}
+.coeff select{font:500 1.02rem/1 var(--mono);padding-left:12px}
+.segment,.number{display:flex;align-items:center;border-radius:9px;border:1px solid #303440;background:var(--control);height:42px;min-width:0}
+.segment{padding:3px;gap:3px}
+.segment button{border-radius:6px;flex:1;height:100%;color:#9da4b7;font-size:.86rem;font-weight:500;line-height:1}
+.segment button[aria-pressed=true]{color:#f7f7fe;background:#303543;box-shadow:0 1px 3px #0003,inset 0 0 0 1px #ffffff0c}
+.segment button:not([aria-pressed=true]):hover{background:#1e222c;color:#e5e8f1}
+.config-part.layout{border-top:1px solid var(--line);gap:17px;padding-block:18px 24px}
+.layout .section-head{margin-bottom:-4px}
+.size-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.label{display:block;margin-bottom:8px}
+.number input{width:100%;min-width:0;height:100%;appearance:textfield;-moz-appearance:textfield;text-align:center;font:550 1rem/1 var(--mono);outline-offset:0}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.number button{flex:none;width:34px;height:100%;color:#a7acbd}
+.number button:hover{color:#fff}
+.number .ic{width:16px;height:16px;stroke-width:2}
+.init-line{gap:9px}
+.init-line label{flex:1}
+.init-line .square{width:42px;height:42px}
+.init-line .square .ic{width:17px}
+.boundary{height:45px}
+.boundary button{font-size:.92rem;gap:5px}
+.boundary button span{font-size:.8rem;opacity:.85}
+.boundary .ic{width:17px;margin-right:1px}
+.boundary button[aria-pressed=true]{background:#30294d;color:#d2c7ff;box-shadow:inset 0 0 0 1px #5e4c93}
+.find{display:flex;align-items:center;justify-content:flex-start;position:relative;overflow:hidden;background:linear-gradient(110deg,#6243db,#7656ed);border:1px solid #937cff;border-radius:15px;text-align:left;min-height:90px;padding:16px var(--pad);gap:15px;box-shadow:inset 0 1px 1px #ffffff12}
+.find>.ic{width:27px;height:27px;stroke-width:1.7;color:white}
+.find span{z-index:1}
+.find strong,.find small{display:block}
+.find strong{font-size:1.065rem;color:white}
+.find small{font-weight:450;font-size:.81rem;color:#ede9ff;margin-top:5px}
+.motif{position:absolute;bottom:-2px;right:-4px;width:37%;height:auto;opacity:.65;mask-image:linear-gradient(90deg,transparent,#000 68%)}
+body.expanded{overflow:hidden}
+.expanded .viewer{position:fixed;inset:0;z-index:5;border-radius:0;border:none;max-height:100dvh;overflow:auto}
+.expanded .plot,.expanded .field{flex:1 1 0;min-height:130px;aspect-ratio:auto}
+dialog{width:min(540px,calc(100% - 30px));color:var(--fg);background:var(--panel);border:1px solid #373c4a;box-shadow:0 25px 110px #0009;border-radius:18px;margin:auto;padding:0;max-height:90vh;max-height:90dvh;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#05060bbb;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+dialog.wide{width:min(760px,calc(100% - 28px))}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 22px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.18rem}
+.modal-head .square{background:transparent;border:0;width:32px;height:32px}
+.modal-head .square:hover{background:#2d3140}
+.modal-head .ic{width:22px;height:22px}
+#content{padding:22px;overflow:auto;overscroll-behavior:contain;min-height:0;line-height:1.65;font-size:.94rem;color:#c4c9d7;overflow-wrap:anywhere}
+#content h3{color:#f4f3fb;font-size:1rem;margin-bottom:7px}
+#content h3:not(:first-child){margin-top:19px}
+#content b{color:#f1efff}
+#content p+p{margin-top:10px}
+#content .mono{font-family:var(--mono);letter-spacing:-.01em}
+#content .caption{color:var(--muted);font-size:.86rem;line-height:1.6}
+.primary{background:#8a6cfa;color:white;border:1px solid #a68dfd}
+.mathline,.result-box{background:var(--control);padding:12px 14px;border:1px solid var(--line);border-radius:9px;color:#e7e9f4;margin-block:12px}
+.mathline{font-family:var(--mono);font-size:1rem;line-height:1.65}
+.calc-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;align-items:center;border-bottom:1px solid var(--line);padding:9px 4px;gap:8px;font-family:var(--mono)}
+.calc-row small{font-family:inherit;color:var(--faint);font-size:.78rem}
+.dots,.brushes{display:grid;gap:5px;grid-template-columns:repeat(8,1fr);margin-top:10px}
+.dot{background:var(--control);border:1px solid var(--line);border-radius:7px;text-align:center;padding:5px 0;font:500 .93rem/1.7 var(--mono)}
+.dot span{display:block;color:var(--muted)}
+.dot.winner,.brushes button[aria-pressed=true]{color:#d5caff;border-color:var(--purple);background:#332950}
+.brushes{margin:17px 0}
+.brushes button{display:flex;flex-direction:column;align-items:center;padding:9px 3px;border-radius:8px;border:1px solid var(--line);font:500 .95rem var(--mono);background:var(--control)}
+.brushes .swatch{width:19px;height:19px}
+.edit-area{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px;padding:10px;background:#0a0c12;border:1px solid var(--line);border-radius:10px;max-height:35vh;overflow:auto}
+.edit-area button{background:var(--color);font:600 .78rem var(--mono);height:30px;border:1px solid #ffffff33;color:#11121b;border-radius:4px}
+.edit-area button.s0,.edit-area button.s1{color:#fff}
+.modal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;justify-content:flex-end;margin-top:18px}
+.modal-actions .first{margin-right:auto}
+.search-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.seed-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seed-line label{color:var(--muted);font-size:.9rem}
+.seed-line input{background:#0d1018;border:1px solid #3a3d4b;border-radius:7px;width:117px;font:.9rem var(--mono);padding:9px}
+#progress{height:6px;margin:15px 0 12px;border-radius:9px;background:#2f3443;overflow:hidden}
+#progress>div{background:var(--purple);height:100%;width:0%}
+.search-status{font-size:.92rem;margin:16px 0 8px;color:#e4e5f0}
+button.result-row:hover,button.result-row[aria-pressed=true]{background:#2b2743;border-color:#665694}
+details{font-size:.86rem;color:var(--muted);line-height:1.6;margin-top:13px}
+summary{cursor:pointer;color:#c2b7fa}
+details p{margin-top:9px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:#f7f7ff;background:#252a38;border:1px solid #4a5168;box-shadow:0 8px 25px #0005;max-width:90vw;width:max-content;z-index:6;padding:12px 18px;border-radius:10px;font-size:.9rem}
+@media(min-width:1450px){
+  .config-part{gap:24px}.rule-table{row-gap:14px}.config-part.layout{gap:21px}
+  .find{min-height:99px}.mast-in{min-height:84px}
+}
+@media(max-height:780px) and (min-width:961px){
+  .mast-in{min-height:66px}.main{padding-block:18px}.config-part{padding-block:15px;gap:12px}
+  .config-part.layout{padding-block:13px 17px;gap:12px}.rule-table{row-gap:7px}
+  .label{margin-bottom:5px}.find{min-height:80px}.field{aspect-ratio:2.08}
+  .datahead{padding-block:15px 11px}.legend{padding-block:16px}.transport{padding-block:14px}
+}
+@media(max-width:1130px){
+  .shell{width:96%}.main{grid-template-columns:minmax(0,1fr) 320px;gap:14px}.mast-in{gap:16px}
+  .config{padding-inline:17px}.legend{gap:17px}.transport{gap:14px;padding-inline:14px}
+  .playback{gap:4px}.datahead{gap:14px}.view-actions{gap:6px;padding-left:14px}
+  .period{min-width:78px}.formula{font-size:1.32rem}.mast-actions{gap:6px}
+}
+@media(max-width:1000px){
+  .shell{width:94%}.main{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:18px}
+  .settings{gap:16px}.config{display:grid;grid-template-columns:1fr 1fr;padding:20px;gap:20px}
+  .config-part,.config-part.layout{padding:0;justify-content:space-between;gap:13px}
+  .config-part.layout{border-top:0;border-left:1px solid var(--line);padding-left:20px}
+  .rule-table{flex:1;grid-template-rows:auto repeat(3,1fr)}.mast-in{min-height:70px}
+  .field{min-height:280px}.find{min-height:80px;order:-1}.motif{width:150px}
+  h1{font-size:.87rem;padding-left:16px}.mast-actions .bare{padding:8px}
+  .legend{gap:25px}.brand{font-size:1.4rem}.mast-in{gap:14px}
+}
+@media(max-width:760px){
+  .mast-actions .bare span{display:none}.mast-actions .btn{height:38px}
+  .mast-in h1{font-size:.81rem}.mast-in h1 span{display:block;margin-top:2px}
+  .config{display:flex;padding:0 20px;gap:0}.config-part{padding-block:19px}
+  .config-part.layout{padding:18px 0 22px;border-left:none;border-top:1px solid var(--line)}
+  .legend{gap:clamp(10px,3vw,20px)}.key{gap:6px;font-size:.92rem}
+  .rule-table{grid-template-columns:1fr 1.2fr 2fr;row-gap:10px;column-gap:16px}
+  .field{min-height:220px}.rule-table .select select{padding-left:16px}
+  .result-row{grid-template-columns:23px 60px 1fr 68px 61px;column-gap:8px;padding-inline:5px}
+  .result-row canvas{width:58px}.result-row .points{display:none}
+  .result-row .type{font-size:.76rem}.result-row .length{font-size:.82rem}
+  .modal-head{padding:13px 15px}#content{padding:17px}
+  .select select,.number input{font-size:1rem}
+}
+@media(max-width:580px){
+  :root{--radius:14px;--pad:14px}
+  .shell{width:calc(100% - 24px)}.mast-in{min-height:65px;gap:10px}.mast-in h1{display:none}
+  .brand{gap:8px;font-size:1.4rem}.brand svg{width:27px;height:27px}
+  .mast-actions .outline{font-size:.82rem;padding-inline:10px}
+  .main{padding-top:13px;gap:13px}.datahead{position:relative;padding:15px 14px 12px;flex-wrap:wrap;gap:8px 10px}
+  .formula-block{width:100%}.overline{font-size:.8rem}.formula{font-size:1.23rem;min-height:32px}
+  .view-actions{position:absolute;right:12px;top:14px;border:0;padding:0}
+  .view-actions .square{width:32px;height:32px}.view-actions .ic{width:16px}
+  .period{flex-direction:row;align-items:center;gap:9px}#period{font-size:.85rem;line-height:1.4}
+  .plot{--x:26px;--y:21px;margin-left:8px}
+  .ticks{font-size:.75rem}.yticks span{right:7px}
+  .field{min-height:195px;aspect-ratio:1.48}
+  .legend{display:grid;grid-template-columns:repeat(8,auto);justify-content:space-between;gap:4px;padding:15px 13px}
+  .key{gap:4px;font-size:.83rem}.key .swatch{width:11px;height:11px;border-radius:3px}
+  .transport{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:18px auto;gap:8px 14px;padding:9px 14px 13px}
+  #timeline{grid-area:1/1/2/-1;width:100%}.speed select{font-size:.87rem;height:35px;min-width:64px}
+  .play{width:39px;height:39px}.playback{gap:2px}.transport-btn{width:29px}
+  .counter{gap:4px;font-size:.84rem}.find{border-radius:13px;min-height:76px;padding:14px 18px;gap:12px}
+  .find strong{font-size:1rem}.find small{font-size:.78rem;margin-top:3px}.find>.ic{width:25px;height:25px}
+  .motif{width:34%}.settings{gap:13px}.config{padding:0 16px}
+  .config-part.layout{gap:16px}.rule-table{column-gap:10px}
+  .select select,.segment,.number{height:44px}.boundary{height:46px}.init-line .square{height:44px;width:44px}
+  .result-row{grid-template-columns:20px 46px 1fr 56px;gap:3px 7px;min-height:63px}
+  .result-row canvas{width:46px;grid-row:span 2}.result-row .rank{grid-row:span 2;font-size:.82rem}
+  .result-row .rule-exp{font-size:1.06rem;gap:.2em}
+  .result-row .type{grid-row:2;grid-column:3}.result-row .length{grid-column:4;grid-row:1/3;text-align:right}
+  .result-header{display:none}.search-status{font-size:.86rem}.search-tools{gap:14px}
+  #content{font-size:.91rem;padding:14px}.modal-head h2{font-size:1.05rem}
+  #tip{gap:6px;font-size:.79rem;padding:7px 9px}
+  .brushes{grid-template-columns:repeat(4,1fr)}.brushes button{flex-direction:row}
+  .seed-line input{font-size:1rem;width:111px}.seed-line{gap:5px}.seed-line .btn{padding:0 9px}
+  .modal-actions .btn{padding-inline:10px}.dots{gap:3px}.dot{font-size:.8rem}
+}
+@media(max-width:370px){
+  .shell{width:calc(100% - 16px)}.legend{grid-template-columns:repeat(4,auto);justify-content:space-around;gap:10px}
+  .datahead{padding-inline:11px}.formula{font-size:1.07rem}.view-actions{top:9px;right:9px}
+  .transport{padding-inline:8px;column-gap:6px}.config{padding-inline:12px}.size-fields{gap:9px}
+  .rule-table{column-gap:6px}.neighbor{gap:4px}
+  .segment button{font-size:.81rem}.boundary button span{font-size:.76rem}
+  .plot{--x:24px;margin-left:6px}.number button{width:30px}.find{padding-inline:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:370px){
+  .result-row{grid-template-columns:17px 34px minmax(0,1fr) 49px;gap:3px 5px;padding-inline:3px}
+  .result-row canvas{width:34px;height:39px}
+  .result-row .rule-exp{font-size:1rem;gap:.12em}
+  .seed-line .square{width:34px}.seed-line input{width:106px;font-size:.9rem}.seed-line .btn{padding:0 7px}
+  .seed-line label{font-size:.82rem}
+  .counter{gap:2px;font-size:.8rem}.playback{gap:0}
+  .speed select{padding:0 17px 0 2px;min-width:60px}
+}
+/* 실험 조건과 측정값 */
+input:disabled,select:disabled{opacity:.58;cursor:default}
+.viewer{position:relative}
+.title-line,.main-seed,.preview-line,.lab-meta,.search-actions,.code-entry,.file-actions,.search-cta,.presets{display:flex;align-items:center;gap:9px}
+.badge{font:500 .78rem/1.1 var(--mono);background:#28243a;border-radius:6px;padding:4px 7px;color:#c5b8ff}
+.badge:hover{background:#3c345d}
+.mast-actions{gap:9px}
+.piece{display:inline-flex;white-space:nowrap;align-items:baseline;gap:.27em}
+.formula:has(.long){font-size:clamp(1.14rem,1.5vw,1.35rem);flex-wrap:wrap;line-height:1.25;row-gap:0}
+.rule-exp.long{flex-wrap:wrap;row-gap:2px;white-space:normal;line-height:1.24}
+.formula-block:has(.long){min-width:0}
+.formula:has(.long) .rule-exp{flex:1;min-width:95px}
+.rule-table.extended{grid-template-columns:1fr 1.65fr 1.78fr;column-gap:8px}
+.wideCoef{font-size:.86rem!important;padding:0 23px 0 6px!important}
+.coeff .ic{right:7px}
+.main-seed{justify-content:space-between;padding:0;gap:9px}
+.main-seed label{font-size:.89rem;color:var(--muted);white-space:nowrap;margin-right:auto}
+.main-seed input,.code-entry input,.search-form input,#filters input:not([type=checkbox]){
+  color:var(--fg);border-radius:9px;border:1px solid #333846;min-width:0;background:var(--control);
+  height:40px;padding:0 10px;font:.94rem var(--mono);letter-spacing:0
+}
+.main-seed input{width:54%;text-align:center}
+.main-seed .square{width:42px;height:40px}
+#now{color:#ddd5ff;font:600 .94rem/1.45 var(--mono);text-align:center;padding:3px 1px;border-radius:6px;background:#252334;border:1px solid #40385a}
+#now:hover{border-color:#8272bb}
+.readout{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px var(--pad);background:#12151c}
+.readout>div{display:flex;gap:10px;align-items:center;font-size:.86rem;color:#a4abbd;white-space:nowrap}
+.readout b{font:500 .91rem/1.4 var(--mono);color:#e5e9f5;letter-spacing:-.04em}
+.readout #extend{background:#232730;color:#d8dce8;border:1px solid #363b4a}
+.readout #extend:hover{background:#303547}
+#windowBar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 var(--pad) 12px;color:var(--muted);font:.8rem/1.25 var(--mono);flex-wrap:wrap}
+#xControls{display:flex;align-items:center;gap:10px;flex:1;max-width:360px}
+#xShift{accent-color:var(--purple);flex:1;margin:0;width:80px}
+#xRange{white-space:nowrap}
+#windowBar .select select{height:34px;font-size:.83rem;padding-left:10px}
+.plot.longRun{--x:52px}
+.longRun .yticks span{right:8px}
+.calculating{position:absolute;inset:0;z-index:3;background:#10131df0;display:grid;place-items:center;color:#d4ccff}
+.code-entry{margin-block:10px;padding:5px 0}
+.code-entry input{flex:1}
+.file-actions{margin-top:10px;flex-wrap:wrap}
+.lab-meta{justify-content:space-between;flex-wrap:wrap}
+.lab-expression{font:1.22rem Georgia,serif}
+#dialog.finder{width:min(920px,calc(100% - 26px))}
+.finder .modal-head{padding-block:13px}
+.finder #content{padding-top:16px}
+.presets{gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.presets button{font-size:.87rem;color:#cfc3ff;border:1px solid #473b70;border-radius:8px;padding:7px 13px;background:#272338;line-height:1.35}
+.presets button:hover{background:#3b305b}
+.search-form{display:grid;grid-template-columns:1.2fr 1.23fr 1fr 1fr;gap:12px 14px}
+.search-form>label,#filters>label{min-width:0;display:flex;flex-direction:column;gap:5px;color:#a8afc2;font-size:.84rem}
+.search-form input,#filters input:not([type=checkbox]),.search-form select,#filters select{width:100%;height:39px;color:var(--fg)}
+.search-form input:invalid,#filters input:invalid{border-color:#e67699}
+.seed-box{display:flex;align-items:center;min-width:0;gap:5px}
+.seed-box .square{height:39px;width:39px}
+.preview-line{margin-block:14px 10px;color:#b5bcce;font:.82rem/1.3 var(--mono);white-space:nowrap}
+#rowSample{width:0;flex:1;height:16px;border:1px solid #343946;image-rendering:pixelated;border-radius:4px}
+.search-actions{justify-content:space-between}
+.search-actions>div:first-child{font-size:.85rem;color:#c2c8db;line-height:1.5}
+#poolSize{display:block;color:#9ca4bb}
+.search-cta{justify-content:flex-end;flex-wrap:wrap;gap:6px}
+#rerun{min-width:122px}
+#halt{color:#ff9bb7}
+.finder .criteria{margin-block:9px 11px;font-size:.84rem}
+.search-status{margin:0;padding:10px 0 8px;line-height:1.5;border-top:1px solid #333846;font-size:.9rem;letter-spacing:-.02em}
+#filters{display:grid;grid-template-columns:1.7fr 1fr 1fr auto;gap:8px 12px;align-items:end;padding:5px 0 10px}
+#filters #reliableLabel,#filters #excludeRow{grid-column:1/-1;display:flex;align-items:center;flex-direction:row;color:#d4daf0;cursor:pointer}
+#consistent,#exclude{width:16px;height:16px;accent-color:#9a7cff}
+#exportRank{height:39px}
+#results{margin-top:9px}
+.empty-results{padding:20px 10px;text-align:center;background:#101219;border-radius:11px}
+.ranked,.rhead{display:grid;grid-template-columns:34px 71px minmax(120px,1fr) 85px 78px 70px;gap:9px;align-items:center;width:100%;white-space:normal;text-align:left;border:1px solid transparent;padding:10px;border-radius:10px}
+.ranked:nth-child(even){background:#1c2029}
+.ranked:hover,.ranked[aria-pressed=true]{background:#29253e;border-color:#554988}
+.rhead{padding-block:3px 7px;color:var(--muted);font-size:.78rem}
+.ranked .rnum,.rhead>span:first-child{text-align:center;color:#9da6bc}
+.ranked canvas{width:69px;height:48px;image-rendering:pixelated;border-radius:4px}
+.rformula{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.rformula .rule-exp{font:1.16rem/1.25 Georgia,"Times New Roman",serif;color:#f1f2fb}
+.rformula .rule-exp.long{font-size:1rem}
+.rformula small{color:var(--muted);font:.78rem/1.3 var(--mono)}
+.rformula .support{color:#cebefc;font-family:inherit}
+.rlength{color:var(--mint);font-weight:650;font-size:.89rem}
+.rmu,.rscore{font:.89rem/1.35 var(--mono);color:#ced3e4}
+.rmu span{display:none}
+.rscore,.rhead>span:last-child{text-align:right;color:#c8baff}
+@media(max-width:1150px){
+  .rule-table.extended{grid-template-columns:1fr 1.65fr 1.55fr;column-gap:5px}
+  .transport{gap:10px}.readout>div{gap:6px}.mast-actions .btn{padding-inline:10px}
+  .readout{padding-inline:16px}.formula:has(.long){font-size:1.11rem}
+}
+@media(max-width:1000px){
+  .config-part{justify-content:flex-start}.config-part.layout{justify-content:flex-start}
+  .rule-table{grid-template-rows:auto repeat(3,1fr);row-gap:6px}.rule-table .segment,.rule-table .select select{height:47px}
+  .mast-actions{gap:6px}.mast-actions .bare span{display:none}
+  .readout>div{gap:8px}
+}
+@media(max-width:850px){
+  .rhead,.ranked{grid-template-columns:26px 56px minmax(105px,1fr) 77px 58px 62px;column-gap:6px}
+  .ranked canvas{width:54px;height:44px}
+  .rhead{font-size:.75rem}.rhead>span:first-child{font-size:.75rem}
+  .search-form{gap:10px;grid-template-columns:1fr 1.25fr 1fr 1fr}
+  .search-form input,.search-form select{font-size:.88rem;padding-left:7px}
+  .seed-box .square{width:34px}
+  #lab span{display:none}
+}
+@media(max-width:760px){
+  .rule-table{grid-template-rows:auto repeat(3,44px);row-gap:10px}
+  .rule-table .select select,.rule-table .segment{height:44px}
+  .search-form{grid-template-columns:1fr 1fr}
+  .search-form input,.search-form select,#filters input:not([type=checkbox]),#filters select{height:41px;font-size:1rem}
+  .readout>div{display:grid;gap:3px}
+  .readout{padding:10px 15px}
+  .readout b{font-size:.84rem}
+  .rhead,.ranked{grid-template-columns:24px 56px minmax(92px,1fr) 78px 56px}
+  .rscore,.rhead>span:last-child{display:none}
+  #dialog.finder{width:calc(100% - 16px)}
+  .rule-table.extended{grid-template-columns:1fr 1.7fr 1.8fr}
+  .plot.longRun{--x:48px}
+}
+@media(max-width:580px){
+  .main-seed input{width:55%}
+  .main-seed input,.code-entry input{font-size:1rem}
+  .mast-actions .outline{padding-inline:8px}.mast-actions .btn{gap:6px}
+  .badge{font-size:.75rem}.title-line{gap:6px}
+  .datahead .formula-block:has(.long){padding-top:0}
+  .formula:has(.long){margin-top:11px;font-size:1.02rem;gap:.2em}
+  .formula .rule-exp.long{gap:.17em}
+  .readout>div{font-size:.76rem;gap:3px}.readout{padding:11px 13px;gap:4px}
+  .readout b{font-size:.8rem}.readout #extend{padding:0 8px;font-size:.8rem}
+  .counter{font-size:.78rem}.counter #now{font-size:.8rem;padding:4px 0}
+  .transport{column-gap:8px}.transport:has(#now[max="65536"]){padding-inline:10px}
+  .speed select{font-size:.84rem;min-width:59px;padding-left:3px;padding-right:17px}
+  .speed>.ic{right:3px}
+  .finder #content{padding:12px}.presets{gap:5px;margin-bottom:12px}
+  .presets button{padding:7px 8px;font-size:.78rem}
+  .search-form{column-gap:8px}.search-form input,.search-form select{font-size:.9rem}
+  .search-form input{padding-inline:6px}.seed-box{gap:3px}.seed-box .square{width:32px}
+  .search-form>label,#filters>label{font-size:.81rem}.search-form .select select,.finder #filters .select select{padding-inline:7px 21px}
+  .finder .select>.ic{right:5px;width:13px}
+  .search-actions>div:first-child{font-size:.78rem}
+  #rerun{min-width:94px;padding-inline:10px}
+  .search-status{font-size:.83rem}
+  #filters{grid-template-columns:1.52fr .82fr 1fr auto;column-gap:5px;row-gap:6px}
+  #filters select,#filters input:not([type=checkbox]){font-size:.84rem;height:38px}
+  #exportRank{font-size:.8rem;padding:0 8px;height:38px}#exportRank svg{display:none}
+  .ranked,.rhead{grid-template-columns:22px 42px minmax(100px,1fr) 67px;gap:4px 6px;padding-inline:5px}
+  .rhead>span:nth-child(5){display:none}
+  .ranked canvas,.ranked .rnum,.rformula{grid-row:span 2}
+  .ranked canvas{width:42px;height:46px}
+  .rformula .rule-exp,.rformula .rule-exp.long{font-size:1rem;gap:.14em}
+  .rformula .piece{gap:.1em}.rformula small{font-size:.75rem}
+  .rlength{font-size:.79rem;grid-area:1/4;align-self:end;text-align:right}
+  .rmu{grid-area:2/4;align-self:start;font-size:.75rem;color:#b5bdd1;text-align:right}
+  .rmu span{display:inline}.rhead>span:nth-child(4){text-align:right}
+  .ranked .rnum{font:.77rem var(--mono)}
+  #windowBar{gap:7px;font-size:.75rem}#xControls{order:3;min-width:100%}.longRun .yticks span{right:6px}
+}
+@media(max-width:370px){
+  #download span{display:none}.main-seed input{width:50%}
+  .title-line{gap:3px}.badge{padding-inline:3px}.formula{margin-top:11px}
+  .transport{gap:7px 4px;padding-inline:7px}.counter{gap:2px}
+  .speed select{width:52px;min-width:52px;font-size:.75rem;padding-right:12px}
+  .speed>.ic{width:10px;right:2px}.playback{gap:0}.transport-btn{width:22px}
+  .readout{padding-inline:7px}.readout #extend{padding-inline:5px;font-size:.76rem}
+  .readout b{font-size:.75rem}
+  .finder #content{padding:10px}
+  .search-form{grid-template-columns:.89fr 1.11fr;gap:8px}
+  .search-form .select select{font-size:.81rem}
+  #searchSeed{font-size:.79rem}.seed-box .square{width:29px}
+  .ranked,.rhead{grid-template-columns:20px 32px minmax(84px,1fr) 64px;column-gap:4px}
+  .ranked canvas{width:31px}.rformula .rule-exp,.rformula .rule-exp.long{font-size:.9rem}
+  .rlength{font-size:.75rem}
+  #filters{grid-template-columns:1.4fr 1fr 1fr}
+  #exportRank{grid-column:1/-1;width:100%;height:32px}
+  .rule-table.extended .select select{padding-left:5px!important;font-size:.75rem!important;padding-right:14px!important}
+  .rule-table.extended .select .ic{right:2px}
+}
+
+.rformula .rule-exp{max-width:100%;flex-wrap:wrap}
+.rformula small{overflow-wrap:anywhere}
+.calc-row>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .lab-expression,.calc-row{font-size:.94rem}
+  .lab-expression .rule-exp{max-width:100%;flex-wrap:wrap}
+  .calc-row{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1.3fr);padding-inline:0}
+  .calc-row small{display:block}
+}
+
+.size-preset{display:flex;align-items:center;gap:8px;margin-left:auto;color:#c1c7da;font-size:.85rem}
+.size-preset .select select{height:35px;font-size:.85rem;color:#ddd8ff;padding-left:10px}
+@media(max-width:850px){.size-preset{margin-left:0}}
+@media(max-width:580px){.size-preset{font-size:.79rem;gap:5px}.size-preset .select select{height:32px;font-size:.8rem;padding:0 21px 0 7px}}
+.report{margin-bottom:32px;padding:var(--pad);font-size:.88rem;color:#bcc4d6}
+.tools,.pages,.noise-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tools{justify-content:space-between}.report h2{color:var(--fg)}
+.options{justify-content:flex-start;align-items:end;margin:15px 0}
+.options label{display:grid;gap:6px;font-size:.83rem;color:#bac1d5;flex:1;min-width:112px}
+.options input,.options select,.moreFilter input{background:#0e1119;color:#ecebff;border:1px solid #3a4050;border-radius:8px;height:40px;width:100%;padding:0 9px;min-width:0;font-size:.92rem}
+.options input:invalid{border-color:#ff738e}
+#reportP{color:var(--mint);margin:12px 0;line-height:1.7}
+.scrollTable{overflow:auto;max-height:465px;border:1px solid #303644;border-radius:10px;margin:12px 0}
+.report table{width:100%;border-spacing:0;white-space:nowrap;font: .85rem var(--mono);text-align:right}
+.report th,.report td{padding:10px;border-bottom:1px solid #272d37}
+.report th{position:sticky;top:0;background:#252a38;color:#dce0ec;z-index:1}
+.report td:first-child,.report th:first-child{position:sticky;left:0;background:#1c212e}
+.report th:first-child{z-index:2}
+.report tr:hover,.report tr.selected{background:#2b2942;color:white}
+.report td button{color:#bca8ff;font:inherit;text-decoration:underline}
+.report td:nth-child(2){color:var(--mint)}
+.report small{font-size:.85rem}.pages button{font-size:1.3rem}
+#noiseBtn{width:100%;color:#cfc2ff;background:#242239;border:1px solid #46406d}
+.noise-pick{gap:6px;margin-block:10px}
+.noise-pick button{border:1px solid #414858;background:#191c26;color:#adb3c1;border-radius:7px;padding:9px;flex:auto}
+.noise-pick button[aria-pressed=true]{background:#302b49;border-color:#9578f0;color:white}
+#noiseSample{width:100%;height:52px;image-rendering:pixelated;border-radius:6px;margin-top:10px}
+.moreFilter{grid-column:1/-1;font-size:.85rem;color:#b0b9ce}
+.moreFilter summary{cursor:pointer;padding:6px 0}
+@media(max-width:580px){.report{padding:13px}.report h2{font-size:1rem}.options label{min-width:43%}.tools .btn{font-size:.8rem;padding-inline:10px}.report td,.report th{padding:9px 7px}}
+#wChart{display:block;width:100%;height:172px;background:#0e1119;border:1px solid #303644;border-radius:10px;margin:12px 0}
+#wHelp{margin:12px 0;line-height:1.55}
+#wFilter{height:38px;border-radius:8px;background:#1c202a;border:1px solid #383f50;padding:0 9px}
+#ruleBadge{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.rformula small,.rformula .support{max-width:100%;overflow-wrap:anywhere}
+.report .pages{max-width:100%}
+@media(max-width:580px){.title-line:has(.bigid){flex-direction:column;align-items:start}.title-line .bigid{font-size:.68rem}.formula:has(.bigterm){display:flex;flex-wrap:wrap}.formula .rule-exp.bigterm{flex-basis:100%}.report .tools .pages{gap:6px}}
+.eqTools{display:flex;align-items:center;gap:5px;min-width:0}
+.eqTools .btn{padding-inline:9px;height:36px;font-size:.83rem}
+.eqTools #openEq{background:#2b2449;color:#d7cdff;border-color:#554788}
+#seedCurrent{flex:1;min-width:0;width:0;font:.8rem var(--mono);text-align:center;color:#c8bbff;cursor:text}
+.eqfield{background:#0e1119;color:#e8e5ff;width:100%;display:block;border:1px solid #444959;border-radius:9px;padding:11px 13px;font:1rem/1.55 var(--mono);resize:vertical;margin:8px 0 12px}
+.eqfield:focus{outline:2px solid #aa93ff}
+.eqExamples{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.eqExamples .btn{font-size:.84rem;padding-inline:10px;height:34px}
+.eqPreview,.directExpr,.mathline,.dot{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.directExpr{display:block;font-family:var(--mono);font-size:.88em;line-height:1.5}
+.formula:has(.directExpr){flex-wrap:wrap}.formula .directExpr{max-width:100%}
+.eqPreview{color:#81e5d8}.eqPreview.bad{color:#ff97b4}
+#freeNote .btn{margin-top:12px}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="ic-lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></symbol>
+<symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6.4-2.5-10-1.2V19c3.6-1.3 7-.8 10 1.2 3-2 6.4-2.5 10-1.2V4.8C18.4 3.5 15 4 12 6Zm0 0v14"/></symbol>
+<symbol id="ic-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+<symbol id="ic-settings" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h4m5 0h9M3 12h10m5 0h3"/><circle cx="9.5" cy="6" r="2.25"/><circle cx="15.5" cy="12" r="2.25"/><circle cx="9.5" cy="18" r="2.25"/></symbol>
+<symbol id="ic-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.4 7"/></symbol>
+<symbol id="ic-shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6.5 0 7.5 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.6 0 4-2 5.2-4m3.5-5C15 7 16 6 19 6h2m-3-3 3 3-3 3"/></symbol>
+<symbol id="ic-repeat" viewBox="0 0 24 24"><path d="M17 2.5 20.5 6 17 9.5M3 11V9q0-3 3-3h14M7 21.5 3.5 18 7 14.5M21 13v2q0 3-3 3H4"/></symbol>
+<symbol id="ic-scan" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="11" cy="11" r="4"/><path d="m14 14 3.5 3.5"/></symbol>
+<symbol id="ic-caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="ic-zoom" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+<symbol id="ic-unzoom" viewBox="0 0 24 24"><path d="M8 4v5H3m13-5v5h5M8 20v-5H3m13 5v-5h5"/></symbol>
+<symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.8q0-1.6 1.5-.8l12 7.1q1.5.9 0 1.8l-12 7.1q-1.5.8-1.5-.8z"/></symbol>
+<symbol id="ic-pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="ic-first" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z"/></symbol>
+<symbol id="ic-step" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></symbol>
+<symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="ic-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="ic-wrap" viewBox="0 0 24 24"><path d="M8.5 3.7A9 9 0 1 1 4 8l4-4M3.2 3.5h5v5"/></symbol>
+<symbol id="ic-fixed" viewBox="0 0 24 24"><path d="M7 4H4v16h3M17 4h3v16h-3M8 12h8"/></symbol>
+<symbol id="ic-pencil" viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1Zm10-10 5 5"/></symbol>
+<symbol id="ic-chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12"/></symbol>
+<symbol id="ic-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="ic-cell" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M2 12h5m10 0h5M12 2v5m0 10v5"/></symbol>
+</defs></svg>
+<header class="mast">
+  <div class="shell mast-in">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true">
+        <g fill="#a990ff"><path d="M13 0h10v10H13zM1 12h10v10H1zM25 12h10v10H25z"/><path fill="#795afb" d="M13 12h10v10H13zM1 24h10v10H1zM25 24h10v10H25z"/><path fill="#61e0d3" d="M13 24h10v10H13z"/></g>
+      </svg>
+      <strong lang="en">QuatLab</strong>
+    </div>
+    <h1>비가환 사원수 <span>1차원 셀룰러 오토마타</span></h1>
+    <div class="mast-actions">
+      <button class="btn bare" id="help" aria-label="사용 가이드"><svg class="ic"><use href="#ic-book"/></svg><span>사용 가이드</span></button>
+      <button class="btn outline" id="lab" aria-label="실험 관리" title="실험 관리"><svg class="ic"><use href="#ic-lab"/></svg><span>실험 관리</span></button>
+      <button class="btn outline" id="download" aria-label="PNG 이미지 저장"><svg class="ic"><use href="#ic-save"/></svg><span>PNG 저장</span></button>
+    </div>
+  </div>
+</header>
+<main class="shell main">
+  <section class="panel viewer" id="viewer" aria-label="시공간 다이어그램">
+    <div class="datahead">
+      <div class="formula-block">
+        <div class="title-line"><h2 class="overline">현재 점화식</h2><button class="badge" id="ruleBadge" title="점화식과 시드 편집"></button></div>
+        <div id="formula" class="formula"></div>
+      </div>
+      <button class="period" id="periodInfo" title="주기 판정 기준 보기">
+        <span class="overline"><svg class="ic"><use href="#ic-repeat"/></svg>반복 주기</span>
+        <span id="period" aria-live="polite">미검출</span>
+      </button>
+      <div class="view-actions">
+        <button id="toggleGrid" class="square" aria-pressed="true" aria-label="격자 표시" title="격자 표시 전환"><svg class="ic"><use href="#ic-grid"/></svg></button>
+        <button id="expand" class="square" aria-label="확대 보기" title="확대 보기"><svg class="ic"><use href="#ic-zoom"/></svg></button>
+      </div>
+    </div>
+    <div id="windowBar" hidden>
+      <span id="timeRange"></span>
+      <label id="xControls" hidden><span id="xRange"></span><input type="range" id="xShift" value="0" min="0" aria-label="가로 위치 이동"></label>
+      <label class="select"><select id="windowSize" aria-label="표시할 행 수"><option value="64">64행</option><option value="128">128행</option><option selected value="256">256행</option><option value="512">512행</option></select><svg class="ic"><use href="#ic-caret"/></svg></label>
+    </div>
+    <div class="plot" id="plot">
+      <div class="xticks ticks" id="xticks" aria-hidden="true"></div>
+      <div class="yticks ticks" id="yticks" aria-hidden="true"></div>
+      <div class="field" id="field">
+        <canvas id="canvas" tabindex="0" aria-label="사원수 격자. 방향키로 이동하고 엔터 키로 셀 계산을 확인하세요." aria-describedby="canvasHelp"></canvas>
+        <div id="focusCell" hidden></div>
+        <button id="tip" hidden title="자세한 계산 보기"></button>
+      </div>
+      <span class="sr" id="canvasHelp">위에서 아래로 세대 t가 증가하고 왼쪽에서 오른쪽으로 위치 x가 증가합니다. 셀을 누르면 계산을 볼 수 있습니다.</span>
+      <output id="liveCell" class="sr"></output>
+    </div>
+    <div class="legend" id="legend" aria-label="상태별 색상"></div>
+    <div class="transport">
+      <div class="playback">
+        <button id="rewind" class="transport-btn" title="초기 행으로" aria-label="초기 행으로"><svg class="ic"><use href="#ic-first"/></svg></button>
+        <button id="play" class="play" aria-label="재생" title="재생"><svg class="ic"><use href="#ic-play"/></svg></button>
+        <button id="step" class="transport-btn" title="다음 세대" aria-label="다음 세대"><svg class="ic"><use href="#ic-step"/></svg></button>
+      </div>
+      <label class="select speed"><select aria-label="재생 속도" id="speed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="16">16×</option><option value="64">64×</option><option value="256">256×</option>
+      </select><svg class="ic"><use href="#ic-caret"/></svg></label>
+      <input id="timeline" type="range" min="0" max="76" value="76" aria-label="표시할 세대">
+      <div class="counter"><input type="number" id="now" inputmode="numeric" min="0" value="76" aria-label="세대 바로 이동" title="세대 번호를 입력해 이동"><span>/</span><span id="max">76</span> 세대</div>
+    </div>
+    <div class="readout">
+      <div><span>과도기 μ</span><b id="transient">—</b></div>
+      <div><span>행 엔트로피</span><b id="entropy">—</b></div>
+      <div><span>변화율</span><b id="activity">—</b></div>
+      <button class="btn compact" id="extend" title="현재 규칙과 초기 행으로 두 배 더 길게 계산">세대 ×2</button>
+    </div>
+    <div class="calculating" id="calculating" hidden><span>전체 행을 비교하고 있습니다…</span></div>
+  </section>
+  <aside class="settings">
+    <div class="panel config">
+      <section class="config-part">
+        <div class="section-head">
+          <h2><svg class="ic"><use href="#ic-settings"/></svg>규칙 설정</h2>
+          <button id="random" class="btn compact"><svg class="ic"><use href="#ic-shuffle"/></svg>무작위 규칙</button>
+        </div>
+        <div class="eqTools">
+          <button id="openEq" class="btn outline">점화식 입력</button>
+          <input id="seedCurrent" aria-label="현재 점화식 시드" readonly>
+          <button id="seedCopy" class="btn outline" title="점화식 시드 복사">복사</button>
+        </div>
+        <div id="freeNote" hidden><p class="caption">자유식을 사용 중입니다. 점화식 입력에서 식을 수정할 수 있습니다.</p><button class="btn outline" id="simpleRule">기본 세 항으로 전환</button></div>
+        <div class="rule-table" id="terms">
+          <div class="row-head">이웃</div><div class="row-head">계수</div><div class="row-head">곱셈 순서</div>
+        </div>
+      </section>
+      <section class="config-part layout">
+        <div class="section-head">
+          <h2><svg class="ic"><use href="#ic-chart"/></svg>시뮬레이션</h2>
+          <button class="btn bare compact" id="reset" title="모든 설정을 처음으로"><svg class="ic"><use href="#ic-reset"/></svg>초기화</button>
+        </div>
+        <div class="size-fields">
+          <div><label class="label" for="width">격자 폭</label>
+            <div class="number"><button data-for="width" data-add="-1" aria-label="격자 폭 줄이기"><svg class="ic"><use href="#ic-minus"/></svg></button><input id="width" type="number" required min="1" max="4096" inputmode="numeric" value="145"><button data-for="width" data-add="1" aria-label="격자 폭 늘리기"><svg class="ic"><use href="#ic-plus"/></svg></button></div>
+          </div>
+          <div><label class="label" for="steps">세대 수</label>
+            <div class="number"><button data-for="steps" data-add="-1" aria-label="세대 수 줄이기"><svg class="ic"><use href="#ic-minus"/></svg></button><input id="steps" type="number" required min="1" max="65536" inputmode="numeric" value="76"><button data-for="steps" data-add="1" aria-label="세대 수 늘리기"><svg class="ic"><use href="#ic-plus"/></svg></button></div>
+          </div>
+        </div>
+        <div class="initial-settings">
+          <label class="label" for="initial">초기 상태</label>
+          <div class="init-line">
+            <label class="select"><select id="initial">
+              <option value="seeded">시드 대칭</option><option value="random">시드 무작위</option><option value="sparse">시드 희소</option><option value="mirror">기본 대칭 (고정)</option><option value="point">중앙 한 점 (i)</option><option value="symmetric">중앙 대칭 (i, j, i)</option><option value="trio">중앙 세 칸 (i, j, k)</option><option value="ones">균일 배열 (1)</option><option value="noise" hidden>사용자 노이즈</option><option value="custom" hidden>직접 편집</option>
+            </select><svg class="ic"><use href="#ic-caret"/></svg></label>
+            <button id="edit" class="square" title="초기 행 편집" aria-label="초기 행 편집"><svg class="ic"><use href="#ic-pencil"/></svg></button>
+          </div>
+        </div>
+        <button id="noiseBtn" class="btn">노이즈 생성 · 필터</button>
+        <div class="main-seed" id="seedRow">
+          <label for="baseSeed">초기 시드</label>
+          <input type="number" id="baseSeed" required min="0" max="4294967295" inputmode="numeric" step="1" value="1151">
+          <button class="square" id="seedShuffle" title="초기 시드 변경" aria-label="초기 시드 변경"><svg class="ic"><use href="#ic-shuffle"/></svg></button>
+        </div>
+        <div>
+          <span class="label" id="boundaryLabel">경계 조건</span>
+          <div class="segment boundary" role="group" aria-labelledby="boundaryLabel">
+            <button id="wrap" aria-pressed="true"><svg class="ic"><use href="#ic-wrap"/></svg>원형 <span>Wrap</span></button>
+            <button id="fixed" aria-pressed="false"><svg class="ic"><use href="#ic-fixed"/></svg>고정 <span>Fixed</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <button class="find" id="explore" aria-label="특이 규칙 탐색">
+      <svg class="ic"><use href="#ic-scan"/></svg>
+      <span><strong>특이 규칙 탐색</strong><small id="searchCaption">1,000개 규칙 중 상위 15개 찾기</small></span>
+      <svg viewBox="0 0 120 70" class="motif" aria-hidden="true"><g id="motifTiles"/></svg>
+    </button>
+  </aside>
+</main>
+<section class="shell panel report" id="report">
+  <div class="tools"><h2>격자 폭별 주기 비교</h2><button class="btn outline" id="summarySave">표 CSV 저장</button></div>
+  <p id="reportP"></p>
+  <div class="tools options">
+    <label>시작 폭<input id="wLow" type="number" min="1" max="4096" required></label>
+    <label>끝 폭<input id="wHigh" type="number" min="1" max="4096" required></label>
+    <label>폭 간격<input id="wInc" type="number" min="1" max="4096" value="1" required></label>
+    <label>관측 세대<input id="wSteps" type="number" min="1" max="65536" required></label>
+    <label>초기 행<select id="wMode"><option value="center">중앙 정렬</option><option value="regen">폭별 재생성</option></select></label>
+    <label>시드 수<select id="wReps"><option>1</option><option>3</option><option>5</option></select></label>
+  </div>
+  <div class="tools"><div class="pages"><button id="wRun" class="btn primary">폭 비교 실행</button><button id="wDouble" class="btn outline">관측 ×2</button><button id="wAround" class="btn outline">현재 폭 ±6</button><button id="wStop" class="btn outline" hidden>중지</button></div>
+    <select id="wFilter" aria-label="폭 비교 필터"><option value="all">전체 결과</option><option value="confirmed">주기 검출</option><option value="open">미검출</option><option value="vary">주기 변화</option><option value="consistent">모든 시드 동일</option><option value="non">균일 행 제외</option></select>
+  </div>
+  <p id="wHelp" class="caption"></p>
+  <canvas id="wChart" aria-label="가로축 격자 폭, 세로축 검출된 주기" hidden></canvas>
+  <div class="tools"><small id="matchT" role="status"></small><div class="pages"><button class="square" id="backT" aria-label="이전 페이지">‹</button><span id="pageT"></span><button class="square" id="nextT" aria-label="다음 페이지">›</button></div></div>
+  <div class="scrollTable"><table><thead id="cols"></thead><tbody id="statsRows"></tbody></table></div>
+  <p class="caption">폭을 누르면 첫 시드의 실제 초기 행으로 재생합니다. ΔP는 필터 적용 전 직전 폭과의 차이입니다. μ는 반복 시작 세대입니다. 균일은 한 번이라도 모든 칸이 같아진 경우이며 미검출은 관측 한도 안에 반복을 찾지 못한 경우입니다.</p>
+</section>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <header class="modal-head"><h2 id="dialogTitle"></h2><button class="square" id="close" aria-label="닫기"><svg class="ic"><use href="#ic-close"/></svg></button></header>
+  <div id="content"></div>
+</dialog>
+<input type="file" hidden id="importInput" accept="application/json,.json">
+<div class="toast" role="status" id="toast" hidden></div>
+<script>
+'use strict';
+
+// 상태 번호가 곧 동점 우선순위다. 8은 계수로만 쓸 수 있는 영사원수다.
+const LABEL = ['1','−1','i','−i','j','−j','k','−k','0'];
+const Q = [
+  [1,0,0,0],[-1,0,0,0],[0,1,0,0],[0,-1,0,0],
+  [0,0,1,0],[0,0,-1,0],[0,0,0,1],[0,0,0,-1],[0,0,0,0]
+];
+function add([a,b,c,d],[e,f,g,h]) {
+  return [a+e,b+f,c+g,d+h];
+}
+function hamilton([a,b,c,d],[e,f,g,h]) {
+  return [a*e-b*f-c*g-d*h, a*f+b*e+c*h-d*g,
+          a*g-b*h+c*e+d*f, a*h+b*g-c*f+d*e];
+}
+function dot([a,b,c,d],[e,f,g,h]) {
+  return a*e+b*f+c*g+d*h;
+}
+// 양의 상수 1/‖q‖는 내적의 순위를 바꾸지 않으므로 나누지 않는다.
+function snap(q) {
+  if (q.every(x => x === 0)) return 0; // 상태 0 = +1
+  let best = 0, high = dot(q,Q[0]);
+  for (let s=1; s<8; s++) {
+    const score = dot(q,Q[s]);
+    if (score > high) { best=s; high=score; }
+  }
+  return best;
+}
+function randomSource(seed) {
+  let n=seed>>>0;
+  return function(){
+    n=(n+0x6D2B79F5)>>>0;
+    let t=Math.imul(n^(n>>>15),1|n);
+    t^=t+Math.imul(t^(t>>>7),61|t);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+
+// 상태는 언제나 Q₈이다. 기존 규칙 번호를 위해 각 성분이 −1, 0, 1인 계수부터 배정한다.
+const MAX_WIDTH=4096, MAX_STEPS=65536, MAX_COUNT=100000, MAX_SEED=4294967295;
+const COEFS=Q.map(q=>q.slice());
+const TERMS=[];
+for(const len of [2,3,4]) for(let k=80;k>=0;k--) {
+  const v=[27,9,3,1].map(d=>Math.floor(k/d)%3-1);
+  if(v.filter(Boolean).length!==len) continue;
+  COEFS.push(v);
+  LABEL.push(v.reduce((s,x,i)=>!x?s:s+(x<0?'−':s?'+':'')+['1','i','j','k'][i],''));
+}
+for(let coef=0;coef<8;coef++) TERMS.push({coef,right:false});
+for(let coef=2;coef<8;coef++) TERMS.push({coef,right:true});
+TERMS.push({coef:8,right:false});
+for(let coef=9;coef<81;coef++) for(const right of [false,true]) TERMS.push({coef,right});
+const RADIX=159, MAX_OP=2*17**4-17, cube=n=>n*n*n, RULE_LIMIT=cube(MAX_OP);
+const offsets=new Int32Array(17**4),byOp=new Int32Array(MAX_OP);
+const vectorId=([a,b,c,d])=>((a*17+b)*17+c)*17+d+41760;
+const lookup=new Int32Array(17**4);
+COEFS.forEach((v,i)=>lookup[vectorId(v)]=i);
+let tail=RADIX;
+for(let m=2;m<=8;m++)
+for(let a=-m;a<=m;a++)for(let b=-m;b<=m;b++)for(let c=-m;c<=m;c++)for(let d=-m;d<=m;d++){
+  if(Math.max(Math.abs(a),Math.abs(b),Math.abs(c),Math.abs(d))!==m)continue;
+  const i=COEFS.length,v=[a,b,c,d];
+  COEFS.push(v);lookup[vectorId(v)]=i;
+  offsets[i]=tail;byOp[tail++]=i;
+  if(b||c||d)byOp[tail++]=-i;
+}
+function coefText(i){
+  if(LABEL[i]===undefined)LABEL[i]=COEFS[i].reduce((s,v,j)=>v===0?s:s+(v<0?'−':s?'+':'')+(j&&Math.abs(v)===1?'':Math.abs(v))+['','i','j','k'][j],'');
+  return LABEL[i];
+}
+function opCode({coef,right}){
+  if(coef>=81)return offsets[coef]+Number(right&&byOp[offsets[coef]+1]===-coef);
+  return coef===8?14:coef<2?coef:coef<8?coef+(right?6:0):15+2*(coef-9)+Number(right);
+}
+function operator(k){return k<RADIX?{...TERMS[k]}:{coef:Math.abs(byOp[k]),right:byOp[k]<0};}
+// 기존 159진 규칙 번호를 보존하고 이후는 세 연산자 중 최댓값별로 연속 부호화한다.
+function idOf(a,b,c){
+  const m=Math.max(a,b,c),n=m+1;
+  if(m<RADIX)return (a*RADIX+b)*RADIX+c;
+  const base=cube(m);
+  if(a===m)return base+b*n+c;
+  if(b===m)return base+n*n+a*n+c;
+  return base+n*n+m*n+a*m+b;
+}
+function encode(rule){return idOf(...rule.map(opCode));}
+function decode(id){
+  if(!Number.isSafeInteger(id)||id<0||id>=RULE_LIMIT)throw Error('규칙 번호가 범위를 벗어났습니다.');
+  if(id<cube(RADIX))return [RADIX*RADIX,RADIX,1].map(div=>operator(Math.floor(id/div)%RADIX));
+  let m=Math.floor(Math.cbrt(id));
+  while(cube(m)>id)m--;
+  while(cube(m+1)<=id)m++;
+  const n=m+1;let v=id-cube(m);
+  if(v<n*n)return [m,Math.floor(v/n),v%n].map(operator);
+  v-=n*n;
+  if(v<m*n)return [Math.floor(v/n),m,v%n].map(operator);
+  v-=m*n;return [Math.floor(v/m),v%m,m].map(operator);
+}
+function term({coef,right},state){
+  return right?hamilton(Q[state],COEFS[coef]):hamilton(COEFS[coef],Q[state]);
+}
+function exactIndex(q) {
+  const s=COEFS.findIndex(u=>u.every((v,i)=>v===q[i]));
+  if(s<0)throw Error('계수 범위 오류');
+  return s;
+}
+// 단위 원소와의 곱은 부호가 붙은 성분 순열이다. 기본 계수 세 항의 성분 합은 [−3,3]이다.
+// 7진수 위치값에 선형으로 옮겨 합을 구한다. 정규화나 중간 반올림은 없다.
+const packed=([a,b,c,d])=>343*a+49*b+7*c+d;
+const snapLut=new Uint8Array(2401), origin=1200;
+for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let c=-3;c<=3;c++)for(let d=-3;d<=3;d++) {
+  const v=[a,b,c,d];snapLut[origin+packed(v)]=snap(v);
+}
+const productLut=TERMS.map(op=>Int16Array.from({length:8},(_,i)=>packed(term(op,i))));
+// Q1은 기존 번호와 L,C,R 각 항의 곱셈 방향을 함께 저장한다.
+// F1은 자유식 자체를 저장하며, 연산 순서를 바꾸거나 곱의 인수를 정렬하지 않는다.
+const bigUnits=Q.slice(0,8).map(q=>q.map(BigInt));
+const isFormula=r=>!Array.isArray(r);
+function equationSeed(rule){
+  return isFormula(rule)?'F1:'+rule.expr:'Q1-'+encode(rule)+'-'+rule.map(op=>op.right?'R':'L').join('');
+}
+function readSeed(raw){
+  const s=raw.trim();
+  if(/^F1:/i.test(s))return {expr:parseMath(s.slice(3)).text};
+  const m=/^Q1-(\d{1,16})-([LR]{3})$/i.exec(s);
+  if(m){
+    const rule=decode(Number(m[1]));
+    rule.forEach((op,i)=>op.right=m[2][i].toUpperCase()==='R');
+    if(encode(rule)!==Number(m[1]))throw Error('규칙 번호와 좌곱·우곱 표시가 서로 맞지 않습니다.');
+    return rule;
+  }
+  const old=/^R?(\d{1,16})$/i.exec(s);
+  if(old)return decode(Number(old[1]));
+  throw Error('Q1 시드, F1 시드 또는 기존 R번호를 입력하세요.');
+}
+function parseMath(source){
+  if(typeof source!=='string'||source.length>1024)throw Error('수식 길이를 확인하세요.');
+  let text=source.trim().replace(/[−–－]/g,'-').replace(/[×·⋅∙]/g,'*');
+  if(/\d\s+\d/.test(text))throw Error('숫자 사이에는 연산자를 넣으세요.');
+  text=text.replace(/\s+/g,'').replace(/^snap\((.*)\)$/i,'$1').replace(/[lcr]/g,c=>c.toUpperCase()).replace(/[IJK]/g,c=>c.toLowerCase());
+  if(!text||text.length>256)throw Error('공백 제외 1~256자로 식을 입력하세요.');
+  if(/[^LCRijk0-9()+*\-]/.test(text))throw Error('L, C, R, i, j, k, 정수, 괄호, +, −, ×만 사용할 수 있습니다.');
+  const tokens=text.match(/\d+|./g);let pos=0;
+  const fail=why=>{throw Error((pos+1)+'번째 기호 · '+why);};
+  function atom(){
+    const t=tokens[pos];
+    if(t==='-'||t==='+'){pos++;const a=atom();return t==='+'?a:{op:'neg',a};}
+    if(t==='('){
+      pos++;const n=sum();
+      if(tokens[pos]!==')')fail('닫는 괄호가 필요합니다.');
+      pos++;return n;
+    }
+    if(!t||t===')'||t==='*')fail('계수, 이웃 또는 괄호 안의 식이 필요합니다.');
+    pos++;
+    if('LCR'.includes(t))return {op:'var',index:'LCR'.indexOf(t)};
+    if('ijk'.includes(t))return {op:'val',v:bigUnits[2+2*'ijk'.indexOf(t)]};
+    return {op:'val',v:[BigInt(t),0n,0n,0n]};
+  }
+  function product(){
+    let a=atom();
+    while(pos<tokens.length&&!['+', '-', ')'].includes(tokens[pos])){
+      if(tokens[pos]==='*')pos++;
+      a={op:'*',a,b:atom()};
+    }
+    return a;
+  }
+  function sum(){
+    let a=product();
+    while(tokens[pos]==='+'||tokens[pos]==='-'){
+      const op=tokens[pos++];a={op,a,b:product()};
+    }
+    return a;
+  }
+  const tree=sum();
+  if(pos!==tokens.length)fail('여는 괄호가 없는 닫는 괄호입니다.');
+  return {tree,text};
+}
+function computeExpr(node,states){
+  if(node.op==='var')return bigUnits[states[node.index]];
+  if(node.op==='val')return node.v;
+  const a=computeExpr(node.a,states);
+  if(node.op==='neg')return a.map(x=>-x);
+  const b=computeExpr(node.b,states);
+  return node.op==='*'?hamilton(a,b):node.op==='+'?add(a,b):a.map((x,i)=>x-b[i]);
+}
+function signedScores(q){return q.flatMap(x=>[x,-x]);}
+function expressionTable(text){
+  const {tree}=parseMath(text),out=new Uint8Array(512);
+  for(let i=0;i<512;i++){
+    const scores=signedScores(computeExpr(tree,[i>>6,(i>>3)&7,i&7]));
+    let best=0;
+    for(let k=1;k<8;k++)if(scores[k]>scores[best])best=k;
+    out[i]=best;
+  }
+  return out;
+}
+// 표준적인 세 항의 식이면 계수 조절판에도 연결한다. 그 외에는 구문 트리를 그대로 사용한다.
+function readFormula(source){
+  const {tree,text}=parseMath(source),terms=[];
+  function flatten(n,s){
+    if(n.op==='+'||n.op==='-'){flatten(n.a,s);flatten(n.b,n.op==='-'?-s:s);}
+    else if(n.op==='neg')flatten(n.a,-s);
+    else terms.push([n,s]);
+  }
+  flatten(tree,1n);
+  const free={expr:text};
+  // Keep the written order of quaternion factors even in constant subexpressions.
+  function preserve(n){
+    if(n.op==='var')return false;
+    if(n.op==='val')return n.v.slice(1).some(x=>x!==0n);
+    const a=preserve(n.a), b=n.b&&preserve(n.b);
+    if(n.op==='*'&&a&&b)ordered=true;
+    return a||b;
+  }
+  let ordered=false;
+  preserve(tree);
+  if(ordered)return free;
+  if(terms.length!==3)return free;
+  const rule=[];
+  for(const [node,sign] of terms){
+    const factors=[];let mult=sign;
+    function split(n){
+      if(n.op==='*'){split(n.a);split(n.b);}
+      else if(n.op==='neg'){mult=-mult;split(n.a);}
+      else factors.push(n);
+    }
+    split(node);
+    const index=factors.findIndex(n=>n.op==='var');
+    if(index<0||factors[index].index!==rule.length||(index!==0&&index!==factors.length-1))return free;
+    const right=index===0&&factors.length>1;
+    factors.splice(index,1);
+    const constant=n=>n.op==='val'||(n.op!=='var'&&constant(n.a)&&(!n.b||constant(n.b)));
+    if(!factors.every(constant))return free;
+    let v=[mult,0n,0n,0n];
+    for(const f of factors)v=hamilton(v,computeExpr(f,[]));
+    if(v.some(a=>a< -8n||a>8n))return free;
+    rule.push({coef:lookup[vectorId(v.map(Number))],right});
+  }
+  return rule;
+}
+
+function compile(rule) {
+  if(isFormula(rule))return expressionTable(rule.expr);
+  if(rule.some(t=>t.coef>=81)){
+    const [l,m,r]=rule.map(op=>Array.from({length:8},(_,x)=>term(op,x)));
+    const table=new Uint8Array(512);
+    for(let a=0;a<8;a++)for(let b=0;b<8;b++){
+      const sum=add(l[a],m[b]);
+      for(let c=0;c<8;c++){
+        let best=-1,code=0;
+        for(let j=0;j<4;j++){
+          const v=sum[j]+r[c][j],mag=Math.abs(v);
+          if(mag>best){best=mag;code=2*j+Number(v<0);}
+        }
+        table[a*64+b*8+c]=code;
+      }
+    }
+    return table;
+  }
+  const [l,m,r]=rule.map(t=>productLut[opCode(t)]);
+  const table=new Uint8Array(512);
+  for(let a=0;a<8;a++)for(let b=0;b<8;b++) {
+    const base=origin+l[a]+m[b],off=64*a+8*b;
+    for(let c=0;c<8;c++)table[off+c]=snapLut[base+r[c]];
+  }
+  return table;
+}
+function neighbors(row,x,wrap) {
+  const n=row.length;
+  return [x?row[x-1]:wrap?row[n-1]:0, row[x], x+1<n?row[x+1]:wrap?row[0]:0];
+}
+function nextRow(prev,table,wrap,next=new Uint8Array(prev.length)) {
+  const n=prev.length;
+  let l=wrap?prev[n-1]:0;
+  for(let x=0;x<n;x++) {
+    const c=prev[x],r=x+1<n?prev[x+1]:wrap?prev[0]:0;
+    next[x]=table[64*l+8*c+r];l=c;
+  }
+  return next;
+}
+const POOLS={base:14,zero:15,pair:63,full:159,int2:1245,int4:13113,int8:MAX_OP};
+function poolCount(pool) {return cube(POOLS[pool])-cube(({base:2,int2:5,int4:9,int8:17})[pool]||3);}
+function scalar(k){return k<2||k===14||(k>=159&&COEFS[Math.abs(byOp[k])].slice(1).every(v=>!v));}
+function candidateId(a,b,c){
+  if(scalar(a)&&scalar(b)&&scalar(c)) return -1;
+  return idOf(a,b,c);
+}
+function enumerate(size) {
+  const ids=[];
+  for(let i=0;i<size;i++)for(let j=0;j<size;j++)for(let k=0;k<size;k++){
+    const id=candidateId(i,j,k);if(id>=0)ids.push(id);
+  }
+  return ids;
+}
+const RULES=enumerate(14), WITH_ZERO=enumerate(15);
+function sampleRules(seed,count,pool='base') {
+  if(!POOLS[pool]||count<1||count>Math.min(MAX_COUNT,poolCount(pool)))throw Error('규칙 수를 확인하세요.');
+  const rand=randomSource(seed);
+  if(pool==='base'||pool==='zero'){
+    const ids=(pool==='base'?RULES:WITH_ZERO).slice();
+    for(let a=0;a<count;a++) {
+      const b=a+Math.floor(rand()*(ids.length-a));
+      [ids[a],ids[b]]=[ids[b],ids[a]];
+    }
+    return ids.slice(0,count);
+  }
+  const seen=new Set(),pick=()=>Math.floor(rand()*POOLS[pool]);
+  while(seen.size<count){
+    const id=candidateId(pick(),pick(),pick());
+    if(id>=0)seen.add(id);
+  }
+  return Array.from(seen);
+}
+const seededMode=mode=>['seeded','random','sparse','noise'].includes(mode);
+function makeInitial(width,mode,seed=0) {
+  const row=new Uint8Array(width),mid=width>>1;
+  const set=(center,seq)=>{
+    const start=center-(seq.length>>1);
+    seq.forEach((s,i)=>{if(start+i>=0 && start+i<width)row[start+i]=s;});
+  };
+  // 규칙 추출과 초기 배열 생성을 서로 다른 난수열로 분리한다. 0도 유효한 시드다.
+  const rand=randomSource(seed^0x79a2193d);
+  const nonIdentity=()=>1+Math.floor(rand()*7);
+  if(mode==='mirror'||mode==='seeded') {
+    if(mode==='seeded' && width<21){
+      for(let x=0;x<=mid;x++)row[x]=Math.floor(rand()*8);
+    }else{
+      const blocks=mode==='mirror'?[[2,2,5],[4,1,4],[2,5,2],[3,5,3]]:
+        Array.from({length:4},()=>Array.from({length:3},nonIdentity));
+      for(let i=0;i<3;i++)set(Math.round((width-1)*(2*i+1)/14),blocks[i]);
+      set(mid,blocks[3]);
+    }
+    for(let x=0;x<mid;x++)row[width-1-x]=row[x];
+  } else if(mode==='point') row[mid]=2;
+  else if(mode==='trio') set(mid,[2,4,6]);
+  else if(mode==='symmetric') set(mid,[2,4,2]);
+  else if(mode==='random') {
+    for(let i=0;i<width;i++)row[i]=Math.floor(rand()*8);
+  }else if(mode==='sparse'){
+    for(let i=0;i<width;i++)if(rand()<0.12)row[i]=nonIdentity();
+    row[Math.floor(rand()*width)]=nonIdentity();
+  }
+  if(seededMode(mode)&&width>=3&&row.every(x=>x===row[0])) {
+    row[0]=(row[0]+1)%8;
+    if(mode==='seeded') row[width-1]=row[0];
+  }
+  return row;
+}
+function sameRow(a,b) {
+  if(a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+  return true;
+}
+// 요약값은 비교할 행을 좁히는 용도로만 사용한다. 실제 일치는 전 칸으로 확인한다.
+function rowKey(row){
+  let h=2166136261;
+  for(let i=0;i<row.length;i++) h=Math.imul(h^row[i],16777619);
+  return h;
+}
+function restoreRow(data,t) {
+  const block=Math.floor(t/data.stride), at=block*data.stride;
+  let a=data.samples[block];
+  if(t===at)return a;
+  a=a.slice();
+  let b=new Uint8Array(a.length);
+  for(let i=at;i<t;i++){nextRow(a,data.table,data.wrap,b);const z=b;b=a;a=z;}
+  return a;
+}
+// 긴 실행은 128행마다 저장한다. 최초의 전역 반복을 찾으면 이후는 정확히 주기만큼 순환한다.
+function trace(rule,initial,steps,wrap,skipUniform=false,keyOf=rowKey,table=compile(rule)) {
+  const stride=initial.length*(steps+1)<=200000 && steps<=1024?1:128;
+  const out={samples:[],table,stride,wrap,steps,period:null,uniform:false};
+  const seen=new Map(), links=new Map();
+  const n=initial.length;
+  let row=initial.slice(),buf=new Uint8Array(n);
+  for(let t=0;t<=steps;t++) {
+    if(t%stride===0)out.samples.push(row.slice());
+    if(!out.uniform){
+      let x=1;while(x<n && row[x]===row[0])x++;
+      if(x===n) {out.uniform=true;if(skipUniform)return null;}
+    }
+    const key=keyOf(row);
+    const head=seen.get(key);
+    for(let u=head;u!==undefined;u=links.get(u)){
+      if(sameRow(row,restoreRow(out,u))){
+        out.period={start:u,length:t-u,end:t};
+        return out;
+      }
+    }
+    if(head!==undefined)links.set(t,head);
+    seen.set(key,t);
+    if(t===steps)break;
+    nextRow(row,table,wrap,buf);const old=row;row=buf;buf=old;
+  }
+  return out;
+}
+function reader(data) {
+  const {stride,period,table,wrap,samples,steps}=data;
+  const blocks=new Map();
+  function get(t){
+    if(!Number.isInteger(t)||t<0||t>steps)throw RangeError('세대 범위 오류');
+    if(period && t>=period.end)t=period.start+(t-period.start)%period.length;
+    if(stride===1)return samples[t];
+    const k=Math.floor(t/stride);
+    if(!blocks.has(k)){
+      if(blocks.size>=8)blocks.delete(blocks.keys().next().value);
+      blocks.set(k,[samples[k]]);
+    }
+    const b=blocks.get(k),offset=t%stride;
+    while(b.length<=offset)b.push(nextRow(b.at(-1),table,wrap));
+    return b[offset];
+  }
+  return {period,uniform:data.uniform,get,steps};
+}
+function evolve(rule,initial,steps,wrap) {
+  return reader(trace(rule,initial,steps,wrap));
+}
+
+
+// 두 시공간 표본의 우연 일치를 보정한다. 모든 칸을 비교하며, 음의 상관은 0으로 표시한다.
+function agreement(rows,scale,anchor=0) {
+  const n=rows[0].length, left=new Uint32Array(8), right=new Uint32Array(8);
+  const small=Math.floor((n-1)/scale)+1, x0=Math.round((n-small)*anchor/2);
+  let count=0,eq=0;
+  for(let dt=0;dt*scale<rows.length;dt++){
+    const a=rows[dt],b=rows[scale*dt];
+    for(let x=0;x<small;x++){
+      const u=a[x0+x],v=b[scale===1?n-1-x:x*scale];
+      left[u]++;right[v]++;count++;if(u===v)eq++;
+    }
+  }
+  let chance=0;
+  for(let i=0;i<8;i++)chance+=left[i]*right[i];
+  return count*count===chance?0:Math.max(0,(count*eq-chance)/(count*count-chance));
+}
+function statsWindow(rows,previous,wrap) {
+  const n=previous.length,bins=new Uint32Array(8),words=new Uint8Array(512);
+  let edges=0, changes=0, unique=0;
+  for(const row of rows) {
+    let l=wrap?row[n-1]:0;
+    for(let x=0;x<n;x++) {
+      const c=row[x],r=x+1<n?row[x+1]:wrap?row[0]:0;
+      bins[c]++;if(c!==previous[x])changes++;
+      if((x||wrap)&&c!==l)edges++;
+      const j=64*l+8*c+r;
+      if(!words[j]){words[j]=1;unique++;}
+      l=c;
+    }
+    previous=row;
+  }
+  const count=n*rows.length;
+  let entropy=0;
+  for(const f of bins)if(f){const p=f/count;entropy-=p*Math.log2(p);}
+  const edgeRate=edges/Math.max(1,(wrap?n:n-1)*rows.length), activity=changes/count;
+  const rich=unique>=10 && entropy>=1 && edgeRate>=0.14 && activity>=0.1;
+  const mirror=agreement(rows,1);
+  let scale=0;
+  if(rich && n>=17 && rows.length>=16)for(let i=0;i<3;i++){
+    const a=agreement(rows,2,i);
+    if(a>scale)scale=Math.max(scale,Math.min(a,agreement(rows,4,i)));
+  }
+  const complexity=0.36*entropy/3+0.32*Math.min(1,unique/64)+0.16*edgeRate+0.16*activity;
+  return {mirror,scale,entropy,complexity,activity,rich};
+}
+function measure(sim,wrap) {
+  const n=Math.min(64,Math.max(1,Math.floor(sim.steps/4)));
+  const win=end=>{
+    const start=end-n+1;
+    return statsWindow(Array.from({length:n},(_,i)=>sim.get(start+i)),sim.get(start-1),wrap);
+  };
+  const a=win(Math.max(n,sim.steps-n)),b=win(sim.steps);
+  const mirror=Math.min(a.mirror,b.mirror),scale=Math.min(a.scale,b.scale);
+  const symmetric=a.rich&&b.rich&&mirror>=.8 && n>=4,similar=scale>=.45;
+  const complexity=Math.min(a.complexity,b.complexity);
+  const structure=Math.max(symmetric?mirror:0,similar?scale:0);
+  const cycle=sim.period?Math.log2(1+sim.period.length)/Math.log2(1+sim.steps):0;
+  const score=+(48*complexity+32*cycle+20*structure).toFixed(8);
+  return {mirror,scale,complexity,symmetric,similar,entropy:b.entropy,activity:b.activity,score};
+}
+// 잡음은 t=0에서만 적용한다. 시간에 따라 난수를 주입하면 행만 비교해 주기를 판정할 수 없다.
+function noisyRow(opts,offset=0){
+  const p=opts.noise, src=Uint8Array.from(p.base);
+  const rnd=randomSource(((opts.seed+offset)>>>0)^0x54bf3789);
+  const indices=[];
+  for(let x=p.lo;x<=p.hi;x++){
+    if(p.kind==='sign'||p.values.some(v=>v!==src[x]))indices.push(x);
+  }
+  const count=Math.min(indices.length,Math.round((p.hi-p.lo+1)*p.rate/100));
+  if(p.kind==='block'){
+    const start=Math.floor(rnd()*(indices.length-count+1));
+    indices.splice(0,start);
+  }else{
+    for(let i=0;i<count;i++){
+      const j=i+Math.floor(rnd()*(indices.length-i));
+      [indices[i],indices[j]]=[indices[j],indices[i]];
+    }
+  }
+  for(let i=0;i<count;i++){
+    const x=indices[i],choices=p.values.filter(v=>v!==src[x]);
+    src[x]=p.kind==='sign'?src[x]^1:choices[Math.floor(rnd()*choices.length)];
+  }
+  if(!p.radius)return src;
+  const out=src.slice();
+  for(let x=p.lo;x<=p.hi;x++){
+    const f=new Uint8Array(8);
+    for(let j=x-p.radius;j<=x+p.radius;j++){
+      if(j>=0&&j<src.length)f[src[j]]++;
+      else if(opts.wrap)f[src[(j%src.length+src.length)%src.length]]++;
+      else f[0]++;
+    }
+    const best=Math.max(...f);
+    if(f[src[x]]<best)out[x]=f.indexOf(best);
+  }
+  return out;
+}
+function validNoise(p,n){
+  const ints=(a,m)=>Array.isArray(a)&&a.length===m&&a.every(x=>Number.isInteger(x)&&x>=0&&x<8);
+  return !!p&&ints(p.base,n)&&Array.isArray(p.values)&&p.values.length>0&&p.values.length<=8&&ints(p.values,p.values.length)&&
+    new Set(p.values).size===p.values.length&&['scatter','block','sign'].includes(p.kind)&&
+    Number.isInteger(p.lo)&&Number.isInteger(p.hi)&&p.lo>=0&&p.lo<=p.hi&&p.hi<n&&
+    Number.isInteger(p.rate)&&p.rate>=0&&p.rate<=100&&[0,1,2,3].includes(p.radius);
+}
+
+function startRow(opts,offset=0) {
+  if(opts.mode==='noise')return noisyRow(opts,offset);
+  return opts.mode==='custom'?Uint8Array.from(opts.custom):makeInitial(opts.width,opts.mode,(opts.seed+offset)>>>0);
+}
+function centerRow(row,width){
+  const out=new Uint8Array(width),diff=(width>>1)-(row.length>>1);
+  out.set(row.subarray(Math.max(0,-diff),Math.min(row.length,width-diff)),Math.max(0,diff));
+  return out;
+}
+function widthRow(o,w,i=0){
+  if(o.strategy!=='regen'||o.mode==='custom'||o.mode==='noise')return centerRow(startRow(o,i),w);
+  return startRow({...o,width:w},i);
+}
+function widthsAround(w){
+  const a=Math.max(1,Math.min(MAX_WIDTH-4,w-2));
+  return [a,a+1,a+2,a+3,a+4];
+}
+function widthBatch(o){
+  let w=o.low;
+  const table=compile(o.rule);
+  return (budget=40)=>{
+    const items=[],stop=performance.now()+budget;
+    do{
+      const runs=[];
+      for(let i=0;i<o.reps;i++){
+        const a=widthRow(o,w,i),d=trace(o.rule,a,o.steps,o.wrap,false,rowKey,table);
+        runs.push({period:d.period,uniform:d.uniform});
+      }
+      items.push({w,runs});w+=o.inc;
+    }while(w<=o.high&&performance.now()<stop);
+    return {items,done:w>o.high};
+  };
+}
+function researchPlan(o,initials){
+  return widthsAround(o.width).map(w=>{
+    const rows=[];
+    for(const a of initials){
+      const row=centerRow(a,w);
+      if(!rows.some(v=>sameRow(v,row)))rows.push(row);
+    }
+    return {w,rows};
+  });
+}
+function assess(rule,opts,plan,record,table){
+  const vector=[],supported=[];
+  let seen=0,total=0,verified=0;
+  for(const {w,rows} of plan){
+    const periods=rows.map((row,i)=>{
+      if(w===opts.width&&i===0)return record.period?.length||0;
+      const d=trace(rule,row,opts.steps,opts.wrap,true,rowKey,table);
+      return d?(d.period?.length||0):-1;
+    });
+    total+=periods.length;seen+=periods.filter(v=>v>0).length;
+    const same=periods[0]>0&&periods.every(v=>v===periods[0]);
+    vector.push(periods);
+    if(same){
+      supported.push([w,periods[0]]);
+      if(periods.length>=2)verified++;
+    }
+  }
+  const distinct=new Set(supported.map(x=>x[1])).size;
+  const relation=supported.length<3?'자료 부족':distinct===1?'주기 일정':
+    supported.every(([w,p])=>w*supported[0][1]===supported[0][0]*p)?'폭에 비례':
+    supported.every(([w,p])=>(p-supported[0][1])*(supported[1][0]-supported[0][0])===(w-supported[0][0])*(supported[1][1]-supported[0][1]))?'선형 변화':
+    supported.length===5&&supported.every(([w,p],i)=>p===supported[i%2][1])?'홀짝 차이':'폭에 따라 변화';
+  const change=distinct>=2&&supported.length>=3;
+  const score=30*seen/total+35*verified/5+20*Number(change)+10*Number(['폭에 비례','선형 변화','홀짝 차이'].includes(relation))+5*Number(record.period?.length>1);
+  Object.assign(record,{vector,verified,relation,change,seen,total,score:+score.toFixed(6)});
+}
+function evaluateRule(id,opts,initials,plan) {
+  const rule=decode(id);
+  const data=trace(rule,initials[0],opts.steps,opts.wrap,true);
+  if(!data)return null;
+  const sim=reader(data),period=data.period;
+  const record={id,period,...measure(sim,opts.wrap)};
+  if(initials.length>1) {
+    record.checks=[period?.length||0];
+    for(let i=1;i<initials.length;i++){
+      const extra=trace(rule,initials[i],opts.steps,opts.wrap,true);
+      // −1은 균일 행 발생, 0은 관측 구간에 반복이 없음을 나타낸다.
+      record.checks.push(extra?(extra.period?.length||0):-1);
+    }
+  }
+  if(plan){
+    assess(rule,opts,plan,record,data.table);
+    // 원형에서는 갱신과 평행이동이 교환되므로, 주기 시작점의 한 단계로 확인할 수 있다.
+    if(opts.wrap&&period?.length>1){
+      const a=sim.get(period.start),b=sim.get(period.start+1);
+      for(const dx of [1,-1])if(a.every((q,x)=>q===b[(x+dx+a.length)%a.length])){
+        record.shift=dx;record.score=Math.max(0,record.score-30);break;
+      }
+    }
+  }
+  return record;
+}
+function makeBatch(opts){
+  const ids=sampleRules(opts.seed,opts.count,opts.pool);
+  const initials=Array.from({length:opts.reps},(_,i)=>startRow(opts,i));
+  const plan=opts.research?researchPlan(opts,initials):null;
+  let cursor=0,uniform=0,periodic=0;
+  return function step(budget=40){
+    const end=performance.now()+budget, items=[];
+    do{
+      const rec=evaluateRule(ids[cursor++],opts,initials,plan);
+      if(!rec)uniform++;
+      else {items.push(rec);if(rec.period)periodic++;}
+    }while(cursor<ids.length && performance.now()<end);
+    return {cursor,items,uniform,periodic,done:cursor===ids.length};
+  };
+}
+function runWorker(msg,send){
+  if(msg.kind==='simulate'){
+    const o=msg.opts;
+    send(trace(o.rule,startRow(o),o.steps,o.wrap));return;
+  }
+  const step=msg.kind==='widths'?widthBatch(msg.opts):makeBatch(msg.opts);
+  let update;
+  do{update=step(65);send(update);}while(!update.done);
+}
+function rank(input,{sort='balanced',minP=0,limit=15,consistent=false,maxP=0,minMu=0,minH=0,minChange=0}={}) {
+  const qualified=input.filter(r=>{
+    if(maxP&&(!r.period||r.period.length>maxP))return false;
+    if(minMu&&(!r.period||r.period.start<minMu))return false;
+    if(r.entropy<minH||100*r.activity<minChange)return false;
+    if(minP>0 && (!r.period||r.period.length<minP))return false;
+    if(consistent&&(!r.period||!r.checks||!r.checks.every(v=>v===r.period.length)))return false;
+    switch(sort){
+      case 'vary':return !!r.period&&r.change;
+      case 'stable':return !!r.period&&r.verified===5;
+      case 'long':case 'late':return !!r.period;
+      case 'mirror':return r.symmetric;
+      case 'scale':return r.similar;
+      case 'open':return !r.period;
+      case 'rich':return true;
+      default:return !!r.period||r.symmetric||r.similar;
+    }
+  });
+  const metric=r=>{
+    switch(sort) {
+      case 'long':return r.period.length;
+      case 'late':return r.period.start;
+      case 'mirror':return r.mirror;
+      case 'scale':return r.scale;
+      case 'rich':case 'open':return r.complexity;
+      default:return r.score;
+    }
+  };
+  const order=(a,b)=>metric(b)-metric(a)||b.score-a.score||a.id-b.id;
+  qualified.sort(order);
+  if(qualified[0]?.vector){
+    const chosen=[],counts=new Map();
+    for(const item of qualified){
+      const group=item.vector.map(arr=>arr[0]).join(',');
+      const n=counts.get(group)||0;
+      if(n>=limit)continue;
+      counts.set(group,n+1);
+      chosen.push({...item,adjusted:sort==='balanced'?item.score/(1+0.18*n):item.score});
+    }
+    if(sort==='balanced')chosen.sort((a,b)=>b.adjusted-a.adjusted||order(a,b));
+    return {list:chosen.slice(0,limit),total:qualified.length};
+  }
+  let list=qualified;
+  if(sort==='balanced'){
+    const counts=new Map();list=[];
+    for(const item of qualified){
+      const key=(item.period?.length||0)*4+Number(item.symmetric)*2+Number(item.similar);
+      const k=counts.get(key)||0;
+      if(k>=limit)continue;
+      counts.set(key,k+1);
+      list.push({...item,adjusted:+(item.score/(1+.12*k)).toFixed(8)});
+    }
+    list.sort((a,b)=>b.adjusted-a.adjusted||order(a,b));
+  }
+  return {list:list.slice(0,limit),total:qualified.length};
+}
+
+
+// 화면은 계산된 행을 그대로 그린다. 재생 막대는 보이는 마지막 행만 바꾼다.
+const $=id=>document.getElementById(id);
+const icon=name=>`<svg class="ic" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+const palette=['#0e1119','#4f4b98','#9771ff','#4ae4dc','#3985ff','#ff66a3','#ffce58','#ff814f'];
+const letters=['L','C','R'], names=['왼쪽','중앙','오른쪽'];
+const swatch=s=>`<span class="swatch s${s}" style="--color:${palette[s]}"></span>`;
+const key=s=>`<span class="key">${swatch(s)}${LABEL[s]}</span>`;
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+function newSeed() {
+  if(globalThis.crypto?.getRandomValues) return crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random()*4294967296);
+}
+function defaults(){
+  return {rule:decode(318),width:145,steps:76,wrap:true,mode:'seeded',seed:1151,custom:null};
+}
+let cfg=defaults(), sim, position=0, playing=false, grid=true;
+let animation=0, lastTime=0, fraction=0, toastTimer, activeCell=null, pinned=false, searchToken=0;
+const canvas=$('canvas'), field=$('field'), ctx=canvas.getContext('2d',{alpha:false});
+// 같은 HTML에 포함된 순수 계산 코드만 워커에서 사용한다. 파일로 열 때도 별도 요청이 없다.
+const workerSource=document.currentScript.textContent.split('// 화면은 계산된 행을')[0]+
+  '\nself.onmessage=e=>runWorker(e.data,packet=>self.postMessage(packet));';
+function spawnCompute(task,accept,fallback) {
+  let worker,alive=true,timer;
+  const slow=()=>{
+    worker?.terminate();worker=null;
+    if(alive)timer=setTimeout(()=>{if(alive)fallback();},0);
+  };
+  try{
+    const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+    try {worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+    worker.onmessage=e=>{if(alive)accept(e.data);};
+    worker.onerror=e=>{e.preventDefault();slow();};
+    worker.postMessage(task);
+  }catch{slow();}
+  return ()=>{alive=false;worker?.terminate();clearTimeout(timer);};
+}
+let searchPrefs=null,recent=null,searchJob=null,searchDelay=0,simStop=null;
+const defaultFilters=()=>({sort:'balanced',maxP:0,minMu:0,minH:0,minChange:0,minP:0,limit:15,consistent:false,exclude:false});
+let filters=defaultFilters();
+const fmt=n=>n.toLocaleString('ko-KR');
+function nextSeed(old) {
+  const s=newSeed();return s===old?(old+1)>>>0:s;
+}
+function validSeed(n){return Number.isInteger(n)&&n>=0&&n<=MAX_SEED;}
+const modeLabels={noise:'사용자 노이즈',seeded:'시드 대칭',random:'시드 무작위',sparse:'시드 희소',point:'중앙 한 점 (i)',trio:'중앙 세 칸 (i, j, k)',symmetric:'중앙 대칭 (i, j, i)',mirror:'기본 대칭 (고정)',ones:'균일 배열 (1)',custom:'직접 편집'};
+
+const dialog=$('dialog'), content=$('content');
+function toast(message) {
+  clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;
+  toastTimer=setTimeout(()=>{$('toast').hidden=true;},2500);
+}
+function show(title,html,wide=false){
+  pause(); hideCell();
+  $('dialogTitle').textContent=title;
+  dialog.classList.remove('finder');
+  dialog.classList.toggle('wide',wide);
+  content.innerHTML=html;
+  if(!dialog.open) dialog.showModal();
+  content.scrollTop=0;
+}
+function closeModal(){ cancelSearch();dialog.close(); }
+$('close').onclick=closeModal;
+dialog.addEventListener('cancel',cancelSearch);
+dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) closeModal();
+});
+const ruleTag=r=>isFormula(r)?'자유식':'R'+encode(r);
+const ruleFile=r=>isFormula(r)?'F1':equationSeed(r);
+function editor(){
+  show('점화식 입력',`
+    <label for="eqText" class="label">Snap 안의 식</label>
+    <textarea id="eqText" class="eqfield" rows="3" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
+    <div class="eqExamples"><button class="btn outline" data-eq="iL + Cj - Rk">좌곱 · 우곱</button><button class="btn outline" data-eq="(1+i)L + C(j-k) + 2R">복합 계수</button><button class="btn outline" data-eq="L*C - C*L + R">교환자</button></div>
+    <p class="caption">L, C, R은 왼쪽·중앙·오른쪽 값입니다. 정수, i, j, k, 괄호와 + − *를 사용할 수 있습니다. 곱은 왼쪽부터 계산합니다. iL과 Li는 순서가 다릅니다. 최종 합에만 Snap을 적용합니다.</p>
+    <div class="mathline eqPreview" id="eqPreview" role="status"></div>
+    <div class="between"><label for="eqSeed" class="label">점화식 시드</label><button id="copyInside" class="btn compact">시드 복사</button></div>
+    <input class="eqfield" id="eqSeed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Q1-318-LLL 또는 F1:…">
+    <p class="caption">Q1 끝 세 글자는 왼쪽·중앙·오른쪽 항의 곱셈 순서입니다. L은 계수가 앞, R은 뒤입니다. F1은 자유식 전체를 보관합니다. 기존 R번호도 입력할 수 있습니다.</p>
+    <p class="caption">초기 행, 경계, 격자 크기는 그대로 둡니다. 실험 전체는 실험 관리에서 JSON으로 저장하세요.</p>
+    <div class="modal-actions"><button id="eqReset" class="btn outline">현재 식 복원</button><button id="eqApply" class="btn primary">점화식 적용</button></div>`,true);
+  const input=$('eqText'),seed=$('eqSeed'),out=$('eqPreview');
+  let candidate=null;
+  const render=(rule,origin)=>{
+    candidate=rule;out.classList.remove('bad');
+    if(origin!==input)input.value=literal(rule).replaceAll('·','*').replaceAll('−','-');
+    if(origin!==seed)seed.value=equationSeed(rule);
+    out.textContent=(isFormula(rule)?'자유식':'세 항 · '+ruleTag(rule))+'   Snap('+literal(rule)+')';
+    $('eqApply').disabled=$('copyInside').disabled=false;
+  };
+  const edit=origin=>{
+    try{render(origin===seed?readSeed(seed.value):readFormula(input.value),origin);}
+    catch(e){
+      candidate=null;(origin===seed?input:seed).value='';
+      out.textContent=e.message;out.classList.add('bad');
+      $('eqApply').disabled=$('copyInside').disabled=true;
+    }
+  };
+  input.oninput=()=>edit(input);seed.oninput=()=>edit(seed);
+  content.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{input.value=b.dataset.eq;edit(input);});
+  $('eqReset').onclick=()=>render(cfg.rule);
+  $('copyInside').onclick=()=>copySeed(candidate,seed);
+  $('eqApply').onclick=()=>{
+    if(!candidate)return;
+    cfg.rule=candidate;closeModal();refresh();
+  };
+  seed.onkeydown=e=>{if(e.key==='Enter')$('eqApply').click();};
+  render(cfg.rule);input.focus();input.select();
+}
+async function copySeed(rule,field){
+  const value=equationSeed(rule);
+  try{
+    await navigator.clipboard.writeText(value);
+    if(dialog.open&&$('copyInside'))$('copyInside').textContent='복사 완료';
+    else toast('점화식 시드를 복사했습니다.');
+  }catch{
+    field.value=value;field.focus();field.select();
+    if(dialog.open&&$('copyInside'))$('copyInside').textContent='선택됨 · 직접 복사';
+    else toast('선택된 시드를 복사하세요.');
+  }
+}
+$('openEq').onclick=editor;
+$('seedCopy').onclick=()=>copySeed(cfg.rule,$('seedCurrent'));
+$('seedCurrent').onclick=e=>e.target.select();
+$('simpleRule').onclick=()=>{cfg.rule=decode(318);refresh();};
+
+function expression(rule) {
+  if(isFormula(rule))return '<span class="rule-exp long directExpr">'+rule.expr.replaceAll('*','·').replaceAll('-','−')+'</span>';
+  const extended=rule.some(t=>t.coef>=8);
+  return '<span class="rule-exp'+(rule.some(t=>t.coef>=81)?' long bigterm':extended?' long':'')+'">'+rule.map(({coef,right},i)=>{
+    const v=`<i class="t${i}">${letters[i]}</i>`;
+    const neg=coef<8 && (coef&1)===1;
+    const factor=coef>8?'('+coefText(coef)+')':coef<2?'':`<i class="co">${LABEL[coef&~1]}</i>`;
+    const sign=neg?'−':i?'+':'';
+    const termMarkup=coef===8?(right?v+'·0':'0·'+v):right?v+factor:factor+v;
+    return '<span class="piece">'+(sign?`<span class="op">${sign}</span>`:'')+`<span>${termMarkup}</span></span>`;
+  }).join('')+'</span>';
+}
+function literal(rule) {
+  if(isFormula(rule))return rule.expr;
+  return rule.map(({coef,right},i)=>{
+    const c='('+coefText(coef)+')',v=letters[i];return right?v+'·'+c:c+'·'+v;
+  }).join(' + ');
+}
+
+function updateHeader() {
+  $('formula').innerHTML=`<span class="scripted"><i>q</i><span><i>t</i>+1</span><span><i>x</i></span></span><span class="op">=</span><span class="snap">Snap</span><span>(</span>${expression(cfg.rule)}<span>)</span>`;
+  const p=sim.period;
+  $('ruleBadge').classList.toggle('bigid',!isFormula(cfg.rule)&&encode(cfg.rule)>99999999);
+  $('ruleBadge').textContent=ruleTag(cfg.rule);
+  $('period').textContent=p?p.length+'세대':'미검출';
+  $('period').classList.toggle('detected',!!p);
+  $('periodInfo').title=p?`t = ${p.start}부터 반복 · t = ${p.end}에서 확인`:`t = 0부터 ${cfg.steps}까지 같은 행이 없습니다.`;
+}
+function describePeriod(){
+  if(!sim)return;
+  const p=sim.period;
+  const detail=p?`<div class="mathline">P = ${p.length} &nbsp; · &nbsp; t = ${p.start} … ${p.end}</div>
+    <p><b>t = ${p.end}</b>에서 처음으로 같은 배열이 다시 나타났습니다. t = ${p.start}의 행과 모든 칸이 일치하므로 t = ${p.start}부터 ${p.length}세대 주기로 반복됩니다.</p>`:
+    `<p><b>주기 미검출</b></p><p>t = 0부터 t = ${cfg.steps}까지 완전히 같은 행이 없습니다. 더 긴 주기나 이후에 시작할 반복은 세대 수를 늘려 확인할 수 있습니다.</p>`;
+  const jumps=p?`<div class="file-actions"><button class="btn outline" id="gotoStart">주기 시작 · t = ${p.start}</button><button class="btn outline" id="gotoEnd">최초 반복 · t = ${p.end}</button></div>`:'';
+  show('반복 주기',detail+jumps+`<h3>판정 방법</h3><p>현재 설정으로 계산한 전체 ${cfg.steps+1}개 행을 처음부터 비교합니다. 처음 중복된 행과 원래 행 사이의 간격이 최소 주기입니다. 위치를 옮기거나 색만 바꾼 행은 다른 행으로 셉니다.</p><p class="caption">재생 위치를 바꿔도 주기 판정의 관측 범위는 유지됩니다.</p>`);
+  if(p){
+    $('gotoStart').onclick=()=>{closeModal();seek(p.start,true);pause();};
+    $('gotoEnd').onclick=()=>{closeModal();seek(p.end,true);pause();};
+  }
+}
+function setup() {
+  $('legend').innerHTML=Q.slice(0,8).map((_,s)=>key(s)).join('');
+  const options=[['단위 사원수와 0',0,9],['두 성분',9,33],['세 성분',33,65],['네 성분',65,81]].map(([name,a,b])=>`<optgroup label="${name}">${LABEL.slice(a,b).map((text,i)=>`<option value="${i+a}">${text}</option>`).join('')}</optgroup>`).join('');
+  letters.forEach((letter,i)=>{
+    $('terms').insertAdjacentHTML('beforeend',`
+      <label class="neighbor" for="coef${i}"><b class="t${i}">${letter}</b>${names[i]}</label>
+      <label class="select coeff"><select aria-label="${names[i]} 이웃 계수" id="coef${i}">${options}<option value="manual">직접 입력 (±8)</option></select>${icon('caret')}</label>
+      <div class="segment" id="side${i}" role="group" aria-label="${names[i]} 곱셈 순서">
+        <button title="계수 × ${letter}" data-right="0">좌곱</button><button title="${letter} × 계수" data-right="1">우곱</button>
+      </div>`);
+    $('coef'+i).onchange=e=>{
+      if(e.target.value==='manual'){
+        e.target.value=cfg.rule[i].coef;
+        show(names[i]+' 계수 입력',`<p>각 성분에 −8부터 8까지 정수를 입력하세요.</p><div class="tools options">${COEFS[cfg.rule[i].coef].map((v,j)=>`<label>${['실수부','i','j','k'][j]}<input id="v${j}" type="number" required min="-8" max="8" value="${v}"></label>`).join('')}</div><button id="useV" class="btn primary">계수 적용</button>`);
+        $('useV').onclick=()=>{
+          const inputs=[0,1,2,3].map(j=>$('v'+j));
+          if(!inputs.every(e=>e.reportValidity()))return;
+          cfg.rule[i].coef=lookup[vectorId(inputs.map(e=>e.valueAsNumber))];closeModal();refresh();
+        };return;
+      }
+      cfg.rule[i].coef=Number(e.target.value);refresh();
+    };
+    for(const b of $('side'+i).children) b.onclick=()=>{cfg.rule[i].right=!!Number(b.dataset.right);refresh();};
+  });
+  let motif='';
+  for(let y=0;y<10;y++) for(let x=0;x<16;x++) {
+    if(x+y<8 || ((x+2*y)%4===0 && x+y<16)) continue;
+    const opacity=0.08+((x*7+y*3)%13)*.044;
+    motif+=`<rect x="${x*8}" y="${y*8}" width="6.8" height="6.8" rx="0.6" fill="#eeeaff" opacity="${opacity}"/>`;
+  }
+  $('motifTiles').innerHTML=motif;
+}
+function pressed(button,yes) {button.setAttribute('aria-pressed',String(yes));}
+function syncControls() {
+  const customExpr=isFormula(cfg.rule);
+  $('seedCurrent').value=equationSeed(cfg.rule);
+  $('seedCurrent').title=equationSeed(cfg.rule);
+  $('terms').hidden=customExpr;$('freeNote').hidden=!customExpr;
+  if(!customExpr)cfg.rule.forEach(({coef,right},i)=>{
+    const select=$('coef'+i);select.querySelector('[data-extra]')?.remove();
+    if(coef>=81){const opt=new Option(coefText(coef),String(coef));opt.dataset.extra='1';select.add(opt);}
+    $('coef'+i).value=coef; $('coef'+i).title=coefText(coef); $('coef'+i).classList.toggle('wideCoef',coef>8);
+    for(const b of $('side'+i).children) pressed(b,!!Number(b.dataset.right)===right);
+  });
+  $('terms').classList.toggle('extended',!isFormula(cfg.rule)&&cfg.rule.some(t=>t.coef>8));
+  $('width').value=cfg.width; $('steps').value=cfg.steps;
+  $('initial').value=cfg.mode;
+  for(const b of document.querySelectorAll('[data-add]')) {
+    const el=$(b.dataset.for);
+    b.disabled=Number(b.dataset.add)>0?Number(el.value)>=Number(el.max):Number(el.value)<=Number(el.min);
+  }
+  pressed($('wrap'),cfg.wrap); pressed($('fixed'),!cfg.wrap);
+  pressed($('toggleGrid'),grid);
+  $('timeline').max=cfg.steps; $('max').textContent=cfg.steps;
+  $('seedRow').hidden=!seededMode(cfg.mode);
+  $('baseSeed').value=cfg.seed;
+  $('noiseBtn').textContent=cfg.mode==='noise'?'노이즈 '+cfg.noise.rate+'% · 설정 변경':'노이즈 생성 · 필터';
+  $('extend').disabled=cfg.steps>=MAX_STEPS;
+  $('now').max=cfg.steps;
+  $('now').style.width=(Math.max(2,String(cfg.steps).length)+1.25)+'ch';
+  $('searchCaption').textContent=recent?'탐색 결과 보기 · 조건 변경':'주기 · 대칭 · 자기유사성 비교';
+}
+function initialRow(){return startRow(cfg);}
+function refresh(keepTime=false,restore=null) {
+  const old=position, resume=playing;
+  if(!restore?.retain)retaining=false;
+  pause();hideCell();simStop?.();simStop=null;
+  clearReport();syncControls();
+  const done=data=>{
+    simStop?.();simStop=null;
+    sim=reader(data);$('calculating').hidden=true;
+    $('viewer').removeAttribute('aria-busy');
+    $('download').disabled=false;
+    updateHeader();
+    const oldX=view.x;
+    view.w=Math.min(cfg.width,768);
+    view.h=Math.min(cfg.steps+1,Number($('windowSize').value));
+    view.x=clamp(restore?.x??(keepTime?oldX:Math.floor((cfg.width-view.w)/2)),0,cfg.width-view.w);
+    view.y=0;
+    $('windowBar').hidden=cfg.width===view.w&&cfg.steps+1<=256&&view.h===cfg.steps+1;
+    $('xControls').hidden=cfg.width===view.w;
+    $('xShift').max=cfg.width-view.w;
+    $('windowSize').parentElement.hidden=cfg.steps+1<=64;
+    $('plot').classList.toggle('longRun',cfg.steps>=1000);
+    seek(restore?.t??(keepTime?old:cfg.steps),true);
+    playbackLabel();buildTable();
+    if(keepTime&&resume&&position<cfg.steps)play();
+  };
+  const compute=()=>done(trace(cfg.rule,initialRow(),cfg.steps,cfg.wrap));
+  if(cfg.width*cfg.steps>3000000 && !document.body.classList.contains('expanded')){
+    sim=null;$('period').textContent='계산 중';$('calculating').hidden=false;$('viewer').setAttribute('aria-busy','true');$('download').disabled=true;
+    simStop=spawnCompute({kind:'simulate',opts:cfg},done,compute);
+  }else compute();
+}
+function setBaseSeed(seed) {
+  if(!validSeed(seed)){ $('baseSeed').value=cfg.seed;toast('시드는 0부터 4,294,967,295까지의 정수입니다.');return; }
+  if(cfg.seed===seed)return;
+  cfg.seed=seed;
+  if(searchPrefs)searchPrefs={...searchPrefs,seed,mode:cfg.mode,custom:null};
+  recent=null;
+  refresh();
+}
+let baseDelay=0;
+$('baseSeed').oninput=e=>{
+  clearTimeout(baseDelay);const s=e.target.valueAsNumber;
+  if(validSeed(s))baseDelay=setTimeout(()=>{if(seededMode(cfg.mode)&&$('baseSeed').valueAsNumber===s)setBaseSeed(s);},280);
+};
+$('baseSeed').onchange=e=>{clearTimeout(baseDelay);setBaseSeed(e.target.valueAsNumber);};
+$('baseSeed').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+$('seedShuffle').onclick=()=>setBaseSeed(nextSeed(cfg.seed));
+$('extend').onclick=()=>changeSize('steps',Math.min(MAX_STEPS,cfg.steps*2));
+
+function changeSize(name,num) {
+  const el=$(name);
+  const bounded=Number.isFinite(num)?clamp(Math.round(num),Number(el.min),Number(el.max)):cfg[name];
+  if(num!==bounded)toast(`${name==='width'?'격자 폭은':'세대 수는'} ${el.min}~${el.max} 사이의 정수로 설정합니다.`);
+  if(cfg[name]===bounded){el.value=bounded;return;}
+  if(name==='width'&&cfg.mode==='noise'){
+    const p=cfg.noise,base=Array(bounded).fill(0);
+    const offset=Math.floor(bounded/2)-Math.floor(cfg.width/2);
+    p.base.forEach((v,i)=>{const x=i+offset;if(x>=0&&x<bounded)base[x]=v;});
+    const full=p.lo===0&&p.hi===cfg.width-1;
+    cfg.noise={...p,base,lo:full?0:clamp(p.lo+offset,0,bounded-1),hi:full?bounded-1:clamp(p.hi+offset,0,bounded-1)};
+    recent=null;
+  }
+  if(name==='width' && cfg.mode==='custom'){
+    recent=null;
+    const row=new Uint8Array(bounded);
+    const offset=Math.floor(bounded/2)-Math.floor(cfg.width/2);
+    cfg.custom.forEach((s,x)=>{if(x+offset>=0 && x+offset<bounded)row[x+offset]=s;});
+    cfg.custom=row;
+  }
+  cfg[name]=bounded; refresh();
+}
+for(const name of ['width','steps']) {
+  $(name).onchange=e=>changeSize(name,e.target.valueAsNumber);
+  $(name).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
+}
+document.querySelectorAll('[data-add]').forEach(b=>{
+  b.onclick=()=>changeSize(b.dataset.for,cfg[b.dataset.for]+Number(b.dataset.add));
+});
+$('initial').onchange=e=>{
+  cfg.mode=e.target.value;if(cfg.mode==='noise'&&!cfg.noise)cfg.mode='seeded';
+  if(cfg.mode==='custom'&&cfg.custom?.length!==cfg.width)cfg.mode='seeded';
+  syncSearchInitial();refresh();
+};
+function syncSearchInitial(){
+  if(searchPrefs){
+    const mode=Object.hasOwn(searchModes,cfg.mode)?cfg.mode:'seeded';
+    searchPrefs={...searchPrefs,mode,seed:cfg.seed,custom:null,reps:seededMode(mode)?searchPrefs.reps:1};
+    if(mode==='custom')searchPrefs.width=cfg.width;
+  }
+  recent=null;
+}
+function setBoundary(wrap){
+  if(wrap===cfg.wrap)return;
+  cfg.wrap=wrap;
+  if(searchPrefs)searchPrefs={...searchPrefs,wrap};
+  if(recent&&recent.o.wrap!==wrap)recent=null;
+  refresh(true);
+}
+$('wrap').onclick=()=>setBoundary(true);
+$('fixed').onclick=()=>setBoundary(false);
+$('random').onclick=()=>{
+  const options=sampleRules(newSeed(),2,'int8');
+  const chooser=options.map(decode).find(rule=>isFormula(cfg.rule)||rule.some((t,i)=>t.coef!==cfg.rule[i].coef || (t.coef>1 && t.right!==cfg.rule[i].right)));
+  cfg.rule=chooser;refresh();
+};
+$('reset').onclick=()=>{cfg=defaults();grid=true;searchPrefs=null;recent=null;filters=defaultFilters();$('windowSize').value=256;$('speed').value='1';refresh();toast('처음 설정으로 돌아왔습니다.');};
+$('periodInfo').onclick=describePeriod;
+
+// 픽셀 경계를 한 번만 반올림하고 같은 경계 배열로 그리기와 좌표 판독을 수행한다.
+let edgesX=[], edgesY=[];
+function divisions(n,length) {
+  return Array.from({length:n+1},(_,i)=>Math.round(i*length/n));
+}
+function ticks(el,n,space,vertical,startAt=0) {
+  const count=Math.max(2,Math.floor(space/(vertical?45:69))+1);
+  const interval=Math.max(1,(n-1)/(count-1));
+  const power=10**Math.floor(Math.log10(interval));
+  const step=[1,2,2.5,4,5,8,10].map(x=>x*power).find(x=>x>=interval && Number.isInteger(x))||Math.ceil(interval);
+  const labels=[];
+  for(let i=0;i<n;i+=step)labels.push(i);
+  if(n>1 && labels.at(-1)!==n-1){
+    if(labels.length>1 && (n-1-labels.at(-1))*space/n<(vertical?26:38)) labels.pop();
+    labels.push(n-1);
+  }
+  el.innerHTML=labels.map(i=>{
+    const pct=100*(i+.5)/n;
+    const offset=vertical?6:(String(startAt+i).length*3.7);
+    const css=`clamp(${offset}px,${pct}%,calc(100% - ${offset}px))`;
+    return `<span style="${vertical?'top':'left'}:${css}">${startAt+i}</span>`;
+  }).join('');
+}
+function bitmap(context,rows,last,xx,yy,gap) {
+  const width=xx.at(-1),height=yy.at(-1);
+  context.fillStyle='#090b11';context.fillRect(0,0,width,height);
+  // 위에서 아래로, 왼쪽에서 오른쪽으로 각 셀을 채운다.
+  for(let t=0;t<=last;t++) {
+    const row=rows[t], h=yy[t+1]-yy[t]-gap;
+    for(let x=0;x<row.length;x++){
+      context.fillStyle=palette[row[x]];
+      context.fillRect(xx[x],yy[t],xx[x+1]-xx[x]-gap,h);
+    }
+  }
+}
+const raster={layer:document.createElement('canvas'),source:null,grid:null};
+const view={x:0,y:0,w:0,h:0};
+function region(count) {
+  return Array.from({length:count},(_,i)=>sim.get(view.y+i).subarray(view.x,view.x+view.w));
+}
+function paint() {
+  if(!sim||edgesX.length!==view.w+1||edgesY.length!==view.h+1)return;
+  const minCell=Math.min(canvas.width/view.w,canvas.height/view.h);
+  const gap=grid&&minCell>=3.7?Math.max(1,Math.floor(Math.min(minCell/4,window.devicePixelRatio||1))):0;
+  const w=canvas.width,h=canvas.height,end=edgesY[Math.min(view.h,position-view.y+1)];
+  const k=[w,h,view.x,view.y,view.w,view.h,grid,gap].join();
+  if(raster.source!==sim||raster.k!==k) {
+    const layer=raster.layer;
+    layer.width=w;layer.height=h;
+    const g=layer.getContext('2d',{alpha:false});
+    bitmap(g,region(view.h),view.h-1,edgesX,edgesY,gap);
+    if(grid&&!gap&&minCell>=2){
+      g.fillStyle='rgba(2,3,8,.26)';
+      for(const x of edgesX.slice(1,-1))g.fillRect(x-1,0,1,h);
+      for(const y of edgesY.slice(1,-1))g.fillRect(0,y-1,w,1);
+    }
+    raster.source=sim;raster.k=k;
+  }
+  $('toggleGrid').disabled=minCell<2;
+  $('toggleGrid').title=minCell<2?'칸 크기가 2픽셀 이상이면 격자를 표시할 수 있습니다.':'격자 표시 전환';
+  ctx.drawImage(raster.layer,0,0,w,end,0,0,w,end);
+  if(end<h){ctx.fillStyle='#090b11';ctx.fillRect(0,end,w,h-end);}
+}
+function resize(){
+  if(!sim)return;
+  const box=field.getBoundingClientRect();
+  if(box.width<=0||box.height<=0)return;
+  const dpr=Math.min(3,window.devicePixelRatio||1,Math.sqrt(8000000/(box.width*box.height)));
+  const w=Math.max(view.w,Math.min(6000,Math.round(box.width*dpr)));
+  const h=Math.max(view.h,Math.min(4400,Math.round(box.height*dpr)));
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
+  edgesX=divisions(view.w,w);edgesY=divisions(view.h,h);
+  ticks($('xticks'),view.w,box.width,false,view.x);ticks($('yticks'),view.h,box.height,true,view.y);
+  $('xShift').value=view.x;
+  $('xRange').textContent=`x ${view.x}–${view.x+view.w-1}`;
+  $('timeRange').textContent=`t ${view.y}–${view.y+view.h-1}`;
+  paint();
+  if(activeCell)indicate(activeCell.x,activeCell.t,pinned);
+}
+function updateReadout(){
+  const row=sim.get(position),before=position?sim.get(position-1):null;
+  const bins=new Uint32Array(8);let diff=0,h=0;
+  for(let x=0;x<row.length;x++){
+    bins[row[x]]++;if(before&&before[x]!==row[x])diff++;
+  }
+  for(const n of bins)if(n){const p=n/row.length;h-=p*Math.log2(p);}
+  $('entropy').textContent=h.toFixed(3)+' bit';
+  $('activity').textContent=before?(100*diff/row.length).toFixed(1)+'%':'—';
+  $('transient').textContent=sim.period?String(sim.period.start):'—';
+  for(let i=0;i<8;i++)$('legend').children[i].title=`t = ${position} · ${LABEL[i]} · ${bins[i]}칸 (${(100*bins[i]/row.length).toFixed(1)}%)`;
+}
+function seek(t,force=false){
+  if(!sim)return;
+  position=clamp(Math.round(t),0,cfg.steps);
+  $('timeline').value=position;
+  $('timeline').style.setProperty('--pos',(position/cfg.steps*100)+'%');
+  $('now').value=position;
+  $('rewind').disabled=position===0;$('step').disabled=position===cfg.steps;
+  $('timeline').setAttribute('aria-valuetext',position+'세대');
+  if(activeCell&&activeCell.t>position)hideCell();
+  if(force||position<view.y||position>=view.y+view.h||(position===cfg.steps&&view.y+view.h!==cfg.steps+1)){
+    const half=Math.max(1,view.h>>1);
+    view.y=clamp((Math.floor(position/half)-1)*half,0,cfg.steps+1-view.h);
+    if(position===cfg.steps)view.y=cfg.steps+1-view.h;
+    resize();
+  }else paint();
+  updateReadout();
+}
+$('now').onfocus=pause;
+$('now').onchange=e=>{seek(Number.isFinite(e.target.valueAsNumber)?e.target.valueAsNumber:position);pause();};
+$('now').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+$('windowSize').onchange=()=>{
+  if(!sim)return;
+  view.h=Math.min(cfg.steps+1,Number($('windowSize').value));
+  seek(position,true);
+};
+$('xShift').oninput=e=>{hideCell();view.x=+e.target.value;resize();};
+
+function playbackLabel(){
+  const label=playing?'일시 정지':position===cfg.steps?'처음부터 재생':'재생';
+  $('play').setAttribute('aria-label',label);$('play').title=label;
+  $('play').innerHTML=icon(playing?'pause':'play');
+}
+function pause(){
+  playing=false;
+  cancelAnimationFrame(animation);
+  playbackLabel();
+}
+function play(){
+  if(playing)return;
+  if(position===cfg.steps)seek(0);
+  playing=true;lastTime=performance.now();fraction=0;playbackLabel();
+  const tick=now=>{
+    if(!playing)return;
+    fraction+=Math.max(0,Math.min(200,now-lastTime))*Number($('speed').value)*.012;
+    lastTime=now;
+    const steps=Math.floor(fraction);
+    if(steps){fraction-=steps;seek(position+steps);}
+    if(position>=cfg.steps)pause();
+    else animation=requestAnimationFrame(tick);
+  };
+  animation=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>playing?pause():play();
+$('rewind').onclick=()=>{seek(0);pause();};
+$('step').onclick=()=>{seek(position+1);pause();};
+$('timeline').oninput=e=>{seek(Number(e.target.value));pause();};
+$('toggleGrid').onclick=()=>{grid=!grid;pressed($('toggleGrid'),grid);paint();};
+function expand(){
+  const active=document.body.classList.toggle('expanded');
+  const label=active?'확대 보기 닫기':'확대 보기';
+  $('expand').innerHTML=icon(active?'unzoom':'zoom');
+  $('expand').setAttribute('aria-label',label);$('expand').title=label;
+  for(const el of document.querySelectorAll('.mast,.settings')) el.inert=active;
+  hideCell();requestAnimationFrame(resize);
+}
+$('expand').onclick=expand;
+window.addEventListener('keydown',e=>{
+  if(dialog.open||!sim)return;
+  if(e.key==='Escape'){
+    if(activeCell)hideCell();
+    else if(document.body.classList.contains('expanded'))expand();
+  }
+  if(e.code==='Space' && (e.target===document.body || e.target===canvas)){
+    e.preventDefault();if(!e.repeat)$('play').click();
+  }
+});
+window.addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(field);
+function saveAs(blob,name) {
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(blob);
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('download').onclick=()=>{
+  if(!sim)return;
+  const out=document.createElement('canvas'),count=Math.min(view.h,position-view.y+1);
+  const scale=Math.max(1,Math.min(18,Math.floor(3400/Math.max(view.w,count))));
+  out.width=view.w*scale;out.height=count*scale;
+  bitmap(out.getContext('2d',{alpha:false}),region(count),count-1,divisions(view.w,out.width),divisions(count,out.height),0);
+  const name=`QuatLab-${ruleFile(cfg.rule)}-x${view.x}-t${view.y}-${view.y+count-1}.png`;
+  out.toBlob(blob=>{if(blob)saveAs(blob,name);else toast('PNG 생성에 실패했습니다.');},'image/png');
+};
+
+function cellAt(edges,d) {
+  let lo=0,hi=edges.length-1;
+  while(lo+1<hi){
+    const mid=(lo+hi)>>1;
+    if(edges[mid]<=d)lo=mid;else hi=mid;
+  }
+  return lo;
+}
+function locate(e) {
+  if(!sim)return null;
+  const r=canvas.getBoundingClientRect();
+  const x=cellAt(edgesX,(e.clientX-r.left)*canvas.width/r.width);
+  const t=cellAt(edgesY,(e.clientY-r.top)*canvas.height/r.height);
+  return t+view.y<=position?{x:x+view.x,t:t+view.y}:null;
+}
+function hideCell() {
+  activeCell=null;pinned=false;$('focusCell').hidden=true;$('tip').hidden=true;$('liveCell').textContent='';
+}
+function indicate(x,t,lock=false) {
+  if(!sim||t>position||x>=view.x+view.w||x<view.x||t<view.y||t>=view.y+view.h){hideCell();return;}
+  activeCell={x,t};pinned=lock;
+  const s=sim.get(t)[x], rect=field.getBoundingClientRect();
+  const dx=rect.width/canvas.width,dy=rect.height/canvas.height;
+  const col=x-view.x,row=t-view.y;
+  const ax=edgesX[col]*dx,bx=edgesX[col+1]*dx,ay=edgesY[row]*dy,by=edgesY[row+1]*dy;
+  const mark=$('focusCell'), tip=$('tip');
+  Object.assign(mark.style,{left:ax+'px',top:ay+'px',width:(bx-ax)+'px',height:(by-ay)+'px'});
+  mark.hidden=false;
+  tip.innerHTML=`<span>x=${x}</span><span>t=${t}</span>${swatch(s)}<b>${LABEL[s]}</b>${lock?' · 계산':''}`;
+  tip.classList.toggle('pinned',lock);
+  tip.tabIndex=lock?0:-1;tip.hidden=false;
+  const tx=clamp((ax+bx-tip.offsetWidth)/2,4,rect.width-tip.offsetWidth-4);
+  const ty=ay>=tip.offsetHeight+12?ay-tip.offsetHeight-10:Math.min(rect.height-tip.offsetHeight-4,by+10);
+  tip.style.left=tx+'px';tip.style.top=ty+'px';
+  $('liveCell').textContent=`위치 ${x}, 세대 ${t}, 값 ${LABEL[s]}`;
+}
+let tapping=null;
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'){
+    if(!tapping)return;
+    if(Math.abs(e.clientX-tapping.x)+Math.abs(e.clientY-tapping.y)>6)tapping.drag=true;
+  }else if(pinned)return;
+  const c=locate(e);
+  if(c)indicate(c.x,c.t,e.pointerType==='touch');else hideCell();
+});
+canvas.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&!pinned)hideCell();});
+canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const c=locate(e);
+  if(!c){hideCell();return;}
+  if(e.pointerType==='touch') {
+    const same=pinned && activeCell?.x===c.x && activeCell?.t===c.t;
+    tapping={x:e.clientX,y:e.clientY,same,drag:false};
+    indicate(c.x,c.t,true);
+  } else {
+    pinned=false;
+    indicate(c.x,c.t);
+  }
+});
+canvas.addEventListener('pointercancel',()=>{tapping=null;hideCell();});
+canvas.addEventListener('pointerup',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const c=locate(e);
+  if(c && (e.pointerType!=='touch'||(tapping?.same&&!tapping.drag))) inspect(c.x,c.t);
+  tapping=null;
+});
+$('tip').onclick=()=>{if(activeCell)inspect(activeCell.x,activeCell.t);};
+document.addEventListener('pointerdown',e=>{if(!field.contains(e.target))hideCell();});
+canvas.addEventListener('keydown',e=>{
+  if(!sim)return;
+  let {x,t}=activeCell||{x:view.x+Math.floor(view.w/2),t:view.y};
+  if(e.key==='Enter'){ e.preventDefault();inspect(x,t); return; }
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='ArrowLeft')x--;
+  if(e.key==='ArrowRight')x++;
+  if(e.key==='ArrowUp')t--;
+  if(e.key==='ArrowDown')t++;
+  if(e.key==='Home')x=0;
+  if(e.key==='End')x=cfg.width-1;
+  x=clamp(x,0,cfg.width-1);t=clamp(t,0,position);
+  if(x<view.x||x>=view.x+view.w||t<view.y||t>=view.y+view.h) {
+    view.x=clamp(x-Math.floor(view.w/2),0,cfg.width-view.w);
+    view.y=clamp(t-Math.floor(view.h/2),0,cfg.steps+1-view.h);resize();
+  }
+  indicate(x,t,true);
+});
+function asQuaternion(values){
+  return values.reduce((str,v,i)=>{
+    if(!v)return str;
+    const sign=v<0?'−':str?'+':'';
+    const mag=v<0?-v:v;
+    return str+(str?' ':'')+sign+(str?' ':'')+((i===0||(mag!==1&&mag!==1n))?mag:'')+['','i','j','k'][i];
+  },'')||'0';
+}
+function inspect(x,t) {
+  const s=sim.get(t)[x];
+  let body=`<div class="between"><b class="mono">x = ${x} &nbsp; t = ${t}</b>${key(s)}</div>`;
+  if(!t){
+    body+=`<div class="mathline">q = ${LABEL[s]} = (${Q[s].join(', ')})</div><p>초기 행의 값입니다. 첫 번째 갱신은 t = 1에서 시작합니다.</p>`;
+  }else {
+    const states=neighbors(sim.get(t-1),x,cfg.wrap);
+    const direct=isFormula(cfg.rule);
+    const terms=direct?null:cfg.rule.map((op,i)=>term(op,states[i]));
+    const sum=direct?computeExpr(parseMath(cfg.rule.expr).tree,states):add(add(terms[0],terms[1]),terms[2]);
+    const scores=signedScores(sum);
+    const zero=sum.every(a=>a===0||a===0n);
+    const winners=LABEL.slice(0,8).filter((_,i)=>scores[i]===scores[s]);
+    const factor=v=>v.includes('−')||v.includes('+')?'('+v+')':v;
+    body+=`<h3>이전 세대 · t = ${t-1}</h3>`;
+    if(direct){
+      const sub=cfg.rule.expr.replace(/[LCR]/g,v=>'('+LABEL[states[letters.indexOf(v)]]+')');
+      body+=`<p class="mono">${states.map((v,i)=>letters[i]+' = '+LABEL[v]).join(' · ')}</p><div class="mathline eqPreview">${sub}</div>`;
+    }else for(let i=0;i<3;i++){
+      const f=cfg.rule[i], a=factor(coefText(f.coef)),b=factor(LABEL[states[i]]);
+      const u=x+i-1;
+      const source=u>=0&&u<cfg.width?'x='+u:cfg.wrap?'x='+((u+cfg.width)%cfg.width):'경계 밖';
+      body+=`<div class="calc-row"><span class="t${i}">${letters[i]} = ${LABEL[states[i]]} <small>${source}</small></span><span>${f.right?b+'·'+a:a+'·'+b}</span><span>= ${asQuaternion(terms[i])}</span></div>`;
+    }
+    body+=`<div class="mathline">S = ${asQuaternion(sum)}<br>Snap(S) = ${LABEL[s]}</div>
+      <h3>8개 후보와의 내적</h3>
+      <div class="dots">${scores.map((v,i)=>`<div class="dot ${i===s?'winner':''}"><span>${LABEL[i]}</span>${v}</div>`).join('')}</div>
+      <p style="margin-top:14px">${zero?'합이 영사원수이므로 1을 선택합니다.':winners.length>1?`${winners.join(', ')}의 내적이 모두 ${scores[s]}입니다. 우선순위를 적용한 결과는 <b>${LABEL[s]}</b>입니다.`:`내적이 가장 큰 원소는 <b>${LABEL[s]}</b>입니다.`}</p>
+      <p class="caption">동점 우선순위 &nbsp; 1 &gt; −1 &gt; i &gt; −i &gt; j &gt; −j &gt; k &gt; −k</p>`;
+  }
+  show('셀 계산 검사기',body);
+}
+$('edit').onclick=()=>{
+  let draft=initialRow(), brush=2;
+  show('초기 행 편집',`<p>아래에서 값을 고른 다음 바꿀 칸을 누르세요. 첫 칸은 x = 0입니다.</p>
+    <div class="brushes">${LABEL.slice(0,8).map((name,i)=>`<button aria-pressed="${i===brush}">${swatch(i)}${name}</button>`).join('')}</div>
+    <p class="caption" id="editPos">총 ${cfg.width}칸</p>
+    <div class="edit-area" id="editArea"></div>
+    <div class="modal-actions"><button id="empty" class="btn bare first">1로 채우기</button><button id="mix" class="btn outline">${icon('shuffle')}섞기</button><button id="apply" class="btn primary">적용</button></div>`,true);
+  const fill=()=>{
+    $('editArea').innerHTML=Array.from(draft,(s,x)=>`<button class="s${s}" title="x = ${x}" aria-label="x = ${x}, ${LABEL[s]}" style="--color:${palette[s]}" data-x="${x}">${LABEL[s]}</button>`).join('');
+  };
+  fill();
+  const brushes=content.querySelectorAll('.brushes button');
+  brushes.forEach((btn,i)=>btn.onclick=()=>{brush=i;brushes.forEach((b,k)=>pressed(b,i===k));});
+  $('editArea').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const x=Number(b.dataset.x);
+    draft[x]=brush;b.className='s'+brush;b.textContent=LABEL[brush];
+    b.style.setProperty('--color',palette[brush]);b.setAttribute('aria-label',`x = ${x}, ${LABEL[brush]}`);
+    $('editPos').textContent=`x = ${x} · ${LABEL[brush]}`;
+  };
+  $('empty').onclick=()=>{draft.fill(0);fill();$('editPos').textContent='모든 칸을 1로 설정했습니다.';};
+  $('mix').onclick=()=>{draft=makeInitial(cfg.width,'random',newSeed());fill();$('editPos').textContent='무작위로 새 값을 채웠습니다.';};
+  $('apply').onclick=()=>{cfg.mode='custom';cfg.custom=draft;syncSearchInitial();closeModal();refresh();};
+};
+$('help').onclick=()=>{
+  show('사용 가이드',`
+    <h3>비가환 사원수 1차원 셀룰러 오토마타</h3>
+    <p>가로는 칸의 위치 x, 세로는 세대 t입니다. 위쪽의 초기 행(t = 0)에서 아래로 한 행씩 진행합니다. 한 세대의 모든 칸은 직전 행만 읽어 동시에 갱신합니다.</p>
+    <h3>점화식 읽기</h3>
+    <p>L, C, R은 각각 직전 행의 왼쪽 이웃, 같은 위치, 오른쪽 이웃입니다. 계수를 a, 이웃 값을 u라고 하면 좌곱은 au, 우곱은 ua입니다.</p>
+    <div class="mathline">i² = j² = k² = ijk = −1<br>ij = k, &nbsp;jk = i, &nbsp;ki = j<br>ji = −k, &nbsp;kj = −i, &nbsp;ik = −j</div>
+    <p>실수 계수 1, −1, 0은 좌곱과 우곱의 결과가 같습니다. 계수 0은 해당 항을 없앱니다. 기본 모드에서는 8개 단위 사원수로 계수를 정합니다. 계수 목록 마지막의 직접 입력에서 각 성분을 −8부터 8까지 설정할 수 있습니다. 셀은 모든 모드에서 같은 8개 상태 중 하나입니다.</p>
+    <h3>점화식 입력과 재현</h3><p>점화식 입력에서 iL + Cj − R 또는 Snap(L*C − C*L + R)처럼 입력합니다. 정수와 i, j, k, L, C, R, 괄호, 덧셈, 뺄셈, 곱셈을 지원합니다. 공백 제외 최대 256자입니다. 자유식은 정수 연산으로 모든 이웃 조합 512개를 계산합니다. 세 항으로 정리할 수 있는 표준식은 조절판에도 반영됩니다. Q1 시드의 마지막 세 글자는 L, C, R 순서로 좌곱(L)과 우곱(R)을 기록합니다. F1 시드에는 자유식이 들어갑니다. 점화식 시드는 초기 배열용 숫자 시드와 별개입니다.</p>
+    <h3>스냅과 경계</h3>
+    <p>세 곱의 합이 0이면 1을 사용합니다. 그 외에는 합과의 내적이 최대인 원소를 고릅니다. 정규화해도 내적 순위가 같으므로 정수로 비교합니다.</p>
+    <p class="mono">1 &gt; −1 &gt; i &gt; −i &gt; j &gt; −j &gt; k &gt; −k</p>
+    <p>동점이면 위 순서에서 앞에 있는 값을 선택합니다. 원형은 양 끝을 연결하고, 고정은 배열 바깥에서만 1을 읽습니다.</p>
+    <h3>재생과 검사</h3>
+    <p>재생 버튼이나 스페이스바로 시작하고 멈춥니다. 1×는 초당 12세대입니다. 막대를 움직여 특정 세대까지 볼 수 있습니다. PNG는 현재 보이는 행을 격자선 없이 저장합니다.</p>
+    <p>셀에 마우스를 올리거나 터치하면 좌표와 값이 표시됩니다. 클릭하거나 터치한 말풍선을 누르면 계산을 확인할 수 있습니다. 키보드는 격자를 선택한 뒤 방향키와 Enter를 사용하세요.</p>
+    <p>최대 폭은 4,096칸, 최대 길이는 65,536세대입니다. 큰 격자는 구간을 나눠 그립니다. 가로 막대로 위치를 바꾸고 재생 막대 옆 숫자에 원하는 세대를 입력하세요. 연필 버튼으로 초기 행을 확인하거나 편집할 수 있습니다.</p>
+    <h3>노이즈와 폭별 주기</h3>
+    <p>노이즈는 초기 행에서만 생성합니다. 매 세대 같은 규칙으로 갱신하므로 전체 행이 재등장하면 주기를 확정할 수 있습니다. 노이즈를 적용한 채 탐색하면 폭과 원본은 유지하며, 시드를 바꾸면 노이즈도 다시 생성합니다. 현재 조건을 누르면 최종 초기 행이 그대로 고정됩니다.</p>
+    <p>아래 표에서 같은 규칙을 여러 격자 폭에 적용하세요. 중앙 정렬은 기준 행의 가운데 칸을 폭의 절반을 내림한 위치에 맞춥니다. 폭별 재생성은 직접 편집과 노이즈를 제외한 초기 조건에 지원됩니다. CSV는 필터를 통과한 모든 페이지를 저장합니다.</p>
+    <h3>특이 규칙 탐색</h3>
+    <p>기본 탐색은 61칸을 80회 갱신하며 규칙 1,000개를 비교합니다. 시드 대칭, 시드 무작위, 시드 희소에서 시드는 초기 행과 후보 규칙을 정합니다. 초기 행을 고정할 때는 후보만 달라집니다. 같은 조건과 시드는 같은 결과를 냅니다. 탐색 결과를 눌러 실험을 그대로 재현하세요. 장주기 탐색은 기본적으로 255칸에서 2,048세대를 조사합니다. 검출된 주기를 누르면 주기 시작과 최초 반복 세대로 바로 이동할 수 있습니다.</p><h3>실험 기록</h3><p>과도기 μ는 주기 시작 세대입니다. 행 엔트로피는 표시한 세대의 8개 상태 분포로 구한 섀넌 엔트로피입니다. 변화율은 직전 행과 값이 달라진 칸의 비율입니다. 점화식 입력에서 식이나 시드, 기존 R번호를 불러올 수 있습니다. 실험 관리에서 설정을 JSON으로 저장하고 불러올 수 있습니다.</p>`);
+};
+
+function csvCell(v){
+  return '"'+String(v??'').replaceAll('"','""')+'"';
+}
+function saveCsv(rows,name){
+  saveAs(new Blob(['\uFEFF',rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),name);
+}
+function experiment(){
+  const rule=isFormula(cfg.rule)?{expr:cfg.rule.expr}:cfg.rule.map(op=>({coef:op.coef,value:COEFS[op.coef],right:op.right}));
+  return {format:'QuatLab/2',equationSeed:equationSeed(rule),ruleId:isFormula(rule)?null:encode(rule),rule,width:cfg.width,steps:cfg.steps,wrap:cfg.wrap,
+    mode:cfg.mode,seed:cfg.seed,noise:cfg.mode==='noise'?cfg.noise:undefined,initial:Array.from(initialRow()),position,firstX:view.x,windowRows:Number($('windowSize').value),
+    period:sim.period,states:LABEL.slice(0,8)};
+}
+function parseExperiment(o){
+  const integer=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+  const direct=typeof o?.rule?.expr==='string';
+  if(!o||o.format!=='QuatLab/2'||!integer(o.width,1,MAX_WIDTH)||!integer(o.steps,1,MAX_STEPS)||
+    typeof o.wrap!=='boolean'||!validSeed(o.seed)||typeof o.mode!=='string'||!Object.hasOwn(modeLabels,o.mode)||
+    !Array.isArray(o.initial)||o.initial.length!==o.width||!o.initial.every(x=>integer(x,0,7))||
+    (!direct&&(!Array.isArray(o.rule)||o.rule.length!==3||!o.rule.every(x=>x&&integer(x.coef,0,COEFS.length-1)&&typeof x.right==='boolean')))||
+    !integer(o.position,0,o.steps)||![64,128,256,512].includes(o.windowRows)||!integer(o.firstX,0,o.width-1))
+    throw Error('유효한 QuatLab 실험 파일이 아닙니다.');
+  const loaded={width:o.width,steps:o.steps,wrap:o.wrap,mode:o.mode,seed:o.seed,
+    custom:o.mode==='custom'?Uint8Array.from(o.initial):null,rule:direct?{expr:parseMath(o.rule.expr).text}:o.rule.map(({coef,right})=>({coef,right}))};
+  if(o.mode==='noise'){
+    if(!validNoise(o.noise,o.width))throw Error('노이즈 조건이 올바르지 않습니다.');
+    loaded.noise=o.noise;
+  }
+  if((direct?null:encode(loaded.rule))!==o.ruleId||((direct||o.equationSeed!==undefined)&&equationSeed(loaded.rule)!==o.equationSeed)||!sameRow(startRow(loaded),o.initial)||
+    (!direct&&!o.rule.every(x=>Array.isArray(x.value)&&sameRow(COEFS[x.coef],x.value))))
+    throw Error('실험의 규칙이나 초기 행이 저장된 조건과 일치하지 않습니다.');
+  return loaded;
+}
+function lab(){
+  if(!sim){toast('현재 계산이 끝나면 실험을 저장할 수 있습니다.');return;}
+  const p=sim.period;
+  show('실험 관리',`
+    <div class="lab-meta"><b>${ruleTag(cfg.rule)} · ${cfg.wrap?'원형':'고정'}</b><span>${fmt(cfg.width)}칸 × ${fmt(cfg.steps)}세대</span></div>
+    <div class="mathline lab-expression">${expression(cfg.rule)}</div>
+    <p>${modeLabels[cfg.mode]}${seededMode(cfg.mode)?' · 시드 '+cfg.seed:''}</p>
+    <p>${p?`최소 주기 <b>${fmt(p.length)}</b> · 과도기 <b>${fmt(p.start)}</b> · 최초 반복 t = ${fmt(p.end)}`:'관측 구간에서 같은 행이 다시 나타나지 않았습니다.'}</p>
+    <h3>점화식 시드</h3><div class="mathline eqPreview">${equationSeed(cfg.rule)}</div>
+    <button id="setId" class="btn outline">점화식 · 시드 · R번호 입력</button>
+    <h3>실험 기록</h3>
+    <p class="caption">JSON에는 규칙, 시드, 실제 초기 행, 경계, 세대 수와 재생 위치가 들어갑니다. 불러올 때 초기 행과 계수를 검증한 다음 다시 계산합니다.</p>
+    <div class="file-actions"><button class="btn primary" id="exportJson">${icon('save')} JSON 저장</button><button class="btn outline" id="importJson">불러오기</button></div>
+    <h3>격자 데이터</h3><p class="caption">화면 구간의 실제 사원수 값을 위치별 열과 세대별 행으로 내보냅니다.</p>
+    <div class="file-actions"><button class="btn outline" id="exportGrid">${icon('save')} 격자 CSV</button></div>`);
+  $('setId').onclick=editor;
+  $('exportJson').onclick=()=>saveAs(new Blob([JSON.stringify(experiment(),null,2)],{type:'application/json'}),`QuatLab-${ruleFile(cfg.rule)}-S${cfg.seed}.json`);
+  $('importJson').onclick=()=>{$('importInput').value='';$('importInput').click();};
+  $('exportGrid').onclick=()=>{
+    const n=Math.min(view.h,position-view.y+1);
+    const rows=[['t',...Array.from({length:view.w},(_,i)=>'x='+String(view.x+i))]];
+    region(n).forEach((row,i)=>rows.push([view.y+i,...Array.from(row,v=>LABEL[v])]));
+    saveCsv(rows,`QuatLab-${ruleFile(cfg.rule)}-x${view.x}-t${view.y}.csv`);
+  };
+}
+$('lab').onclick=lab;$('ruleBadge').onclick=editor;
+$('importInput').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try {
+    if(file.size>512000)throw Error('파일 크기가 실험 기록의 범위를 벗어났습니다.');
+    const doc=JSON.parse(await file.text()),loaded=parseExperiment(doc);
+    cfg=loaded;searchPrefs=null;recent=null;filters=defaultFilters();
+    $('windowSize').value=doc.windowRows;closeModal();refresh(false,{x:doc.firstX,t:doc.position});
+    toast('실험을 불러왔습니다.');
+  }catch(e){closeModal();toast(e instanceof SyntaxError?'JSON 형식을 확인하세요.':e.message);}
+};
+
+
+const sortLabels={balanced:'연구 추천',vary:'폭에 따른 변화',stable:'5개 폭 시드 재현',long:'긴 주기순',late:'긴 과도기순',rich:'복잡도순',open:'주기 미검출',mirror:'대칭 후보',scale:'자기유사 후보'};
+const poolLabels={base:'단위 8개',zero:'단위 + 0',pair:'두 성분까지',full:'네 성분까지',int2:'정수 ±2',int4:'정수 ±4',int8:'정수 ±8'};
+const searchModes={noise:'사용자 노이즈',seeded:'시드 대칭',random:'시드 무작위',sparse:'시드 희소',mirror:'기본 대칭 (고정)',point:'중앙 한 점 (고정)',trio:'중앙 세 칸 (고정)',symmetric:'중앙 대칭 (고정)',custom:'현재 행 고정'};
+const searchOptions=fields=>Object.entries(fields).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');
+const menu=(id,label,fields)=>`<label><span>${label}</span><span class="select"><select id="${id}" aria-label="${label}">${searchOptions(fields)}</select>${icon('caret')}</span></label>`;
+const number=(id,label,min,max)=>`<label><span>${label}</span><input id="${id}" aria-label="${label}" type="number" min="${min}" max="${max}" step="1" required inputmode="numeric"></label>`;
+const estimate=o=>(o.width+4)*o.steps*o.count*(6*o.reps-1);
+function cutoff(pool){return Math.min(MAX_COUNT,poolCount(pool));}
+function cancelSearch() {
+  searchToken++;clearTimeout(searchDelay);
+  searchJob?.stop?.();searchJob=null;
+}
+function searchKey(o){return JSON.stringify([o.seed,o.mode,o.width,o.steps,o.wrap,o.pool,o.count,o.reps,o.custom,o.noise]);}
+function refreshButtons(){
+  const active=!!searchJob;
+  $('rerun').textContent=active?'탐색 중':recent&&$('results').childElementCount?'다시 탐색':'탐색 시작';
+  $('rerun').disabled=active;
+  $('halt').hidden=!active;
+  $('progress').hidden=!active;
+  $('progress').setAttribute('aria-hidden',String(!active));
+}
+function resultData(o) {
+  const key=searchKey(o);
+  const prev=recent?.key===key?recent.prev:(recent?.shown??[]);
+  return {o,key,prev,records:[],uniform:0,periodic:0,cursor:0,done:false,seconds:0};
+}
+function writeOptions(o) {
+  $('searchWidth').value=o.width;$('searchSteps').value=o.steps;
+  $('searchCount').value=o.count;$('searchSeed').value=o.seed;
+  $('searchPool').value=o.pool;$('searchMode').value=o.mode;
+  $('checks').value=o.reps;$('searchBoundary').value=o.wrap?'wrap':'fixed';
+}
+function readOptions(){
+  const mode=$('searchMode').value, pool=$('searchPool').value;
+  const seed=$('searchSeed').valueAsNumber, width=$('searchWidth').valueAsNumber;
+  const steps=$('searchSteps').valueAsNumber, count=$('searchCount').valueAsNumber;
+  const reps=seededMode(mode)?Number($('checks').value):1;
+  const custom=mode==='custom'?Array.from(initialRow()):null;
+  const wrap=$('searchBoundary').value==='wrap';
+  if(!validSeed(seed)||!Number.isInteger(width)||width<1||width>MAX_WIDTH||
+     !Number.isInteger(steps)||steps<1||steps>MAX_STEPS||
+     !Number.isInteger(count)||count<1||count>cutoff(pool)) return null;
+  return {seed,mode,width,steps,wrap,pool,count,reps,research:true,custom,noise:mode==='noise'?cfg.noise:undefined};
+}
+function showInitial(o) {
+  const c=$('rowSample'),g=c.getContext('2d');
+  if(!o){c.width=1;return;}
+  const row=startRow(o);
+  c.width=row.length;c.height=1;
+  for(let i=0;i<row.length;i++){g.fillStyle=palette[row[i]];g.fillRect(i,0,1,1);}
+  c.title=Array.from(row.slice(0,60),x=>LABEL[x]).join(' ')+(row.length>60?' …':'');
+}
+function setSearchPreview(changed,auto=false) {
+  cancelSearch();
+  const pool=$('searchPool').value,mode=$('searchMode').value;
+  $('searchCount').max=cutoff(pool);
+  if(changed==='searchPool'&&$('searchCount').valueAsNumber>cutoff(pool))$('searchCount').value=cutoff(pool);
+  const lock=mode==='custom'||mode==='noise';
+  $('searchWidth').disabled=lock;
+  if(lock)$('searchWidth').value=cfg.width;
+  const size=$('gridPreset'),dim=$('searchWidth').value+'x'+$('searchSteps').value;
+  size.disabled=lock;
+  size.value=Array.from(size.options).some(el=>el.value===dim)?dim:'';
+  $('checks').disabled=!seededMode(mode);
+  if(!seededMode(mode))$('checks').value='1';
+  const o=readOptions(),same=o&&recent?.key===searchKey(o);
+  const fixed=!!(o&&!seededMode(mode)&&o.count===poolCount(pool));
+  $('searchSeed').disabled=fixed;$('dice').disabled=fixed;
+  $('poolSize').textContent=`${fmt(poolCount(pool))}개 조합 · 최대 ${fmt(cutoff(pool))}개 탐색`;
+  $('seedEffect').textContent=fixed?'고정 배열 전수 탐색은 시드와 무관합니다.':seededMode(mode)?
+    (o?.count===poolCount(pool)?'시드로 초기 행을 바꿉니다.':'시드로 초기 행과 규칙 표본을 바꿉니다.'):'초기 행은 고정하고 규칙 표본만 바꿉니다.';
+  showInitial(o);
+  $('status').textContent='';$('results').replaceChildren();$('filters').hidden=true;$('captionResults').hidden=true;
+  refreshButtons();
+  if(!o) {
+    $('status').textContent=`시드 0~4,294,967,295 · 폭 1~4,096 · 세대 1~65,536 · 규칙 1~${fmt(cutoff(pool))} 사이의 정수를 입력하세요.`;
+    $('rerun').disabled=true;return;
+  }
+  searchPrefs=o;
+  if(same){showRanking(recent);return;}
+  const small=estimate(o)<=100000000;
+  $('status').textContent=small?'새 조건으로 탐색할 준비가 됐습니다.':`최대 ${fmt(estimate(o))}칸을 계산합니다. 진행 중에도 중지할 수 있습니다.`;
+  if(auto&&small)searchDelay=setTimeout(beginSearch,changed==='open'?0:360);
+}
+function beginSearch() {
+  const o=readOptions();if(!o)return;
+  cancelSearch();searchPrefs=o;
+  const token=searchToken,data=resultData(o),start=performance.now();
+  const job={data,start,stop:null};searchJob=job;
+  $('results').replaceChildren();$('filters').hidden=true;$('captionResults').hidden=true;
+  $('status').textContent=`시드 ${o.seed} · 0 / ${fmt(o.count)}개 준비 중`;
+  $('bar').style.width='0%';refreshButtons();
+  const accept=p=>{
+    if(token!==searchToken||job!==searchJob||!dialog.open)return;
+    data.cursor=p.cursor;data.uniform=p.uniform;data.periodic=p.periodic;data.done=p.done;
+    for(const r of p.items)data.records.push(r);
+    data.seconds=(performance.now()-start)/1000;
+    const pct=100*p.cursor/o.count;
+    $('bar').style.width=pct+'%';
+    $('status').textContent=`${fmt(data.cursor)} / ${fmt(o.count)}개 · ${pct.toFixed(1)}% · ${data.seconds.toFixed(1)}초 경과`;
+    if(p.done)finishSearch();
+  };
+  const fallback=()=>{
+    if(job!==searchJob)return;
+    Object.assign(data,resultData(o));
+    const step=makeBatch(o);
+    let timer;
+    job.stop=()=>clearTimeout(timer);
+    const turn=()=>{
+      if(job!==searchJob)return;
+      const update=step(15);accept(update);
+      if(!update.done)timer=setTimeout(turn,0);
+    };
+    turn();
+  };
+  job.stop=spawnCompute({kind:'search',opts:o},accept,fallback);
+}
+function finishSearch(){
+  if(!searchJob)return;
+  const data=searchJob.data;
+  cancelSearch();
+  if(data.cursor){
+    recent=data;showRanking(data);syncControls();
+  }else{
+    $('status').textContent='첫 규칙을 계산하기 전에 탐색을 중지했습니다.';
+    refreshButtons();
+  }
+}
+function mini(cv,rule,initial,o){
+  const h=Math.min(81,o.steps+1),w=Math.min(100,o.width);
+  cv.width=w;cv.height=h;
+  const g=cv.getContext('2d'), table=compile(rule);
+  let a=initial.slice(),b=new Uint8Array(o.width);
+  for(let t=0;t<h;t++){
+    for(let x=0;x<w;x++){
+      g.fillStyle=palette[a[Math.round(x*(o.width-1)/Math.max(1,w-1))]];
+      g.fillRect(x,t,1,1);
+    }
+    nextRow(a,table,o.wrap,b);const old=a;a=b;b=old;
+  }
+  cv.title=`미리보기 t = 0~${h-1} · ${o.width>w?'가로 표본 '+w+'칸':'전체 폭'}`;
+}
+function applyRecord(o,r,offset=0) {
+  cfg={rule:decode(r.id),width:o.width,steps:o.steps,mode:o.mode,studyReps:o.reps,seed:(o.seed+offset)>>>0,wrap:o.wrap,
+       custom:o.mode==='custom'?Uint8Array.from(o.custom):null,noise:o.noise};
+  closeModal();refresh();
+  if($('viewer').getBoundingClientRect().top<0)$('viewer').scrollIntoView({block:'start'});
+  toast(`R${r.id} · ${fmt(o.width)}칸 × ${fmt(o.steps)}세대 적용`);
+}
+function showRanking(data){
+  const o=data.o;
+  if(!dialog.open||!$('filters')||!readOptions()||data.key!==searchKey(readOptions()))return;
+  const enabled=['maxP','minMu','minH','minChange'].filter(k=>filters[k]>0).length;
+  $('advTitle').textContent=enabled?'추가 필터 · '+enabled+'개 적용':'추가 필터';
+  $('filters').hidden=false;$('captionResults').hidden=false;
+  $('reliableLabel').hidden=o.reps<2;
+  if(o.reps<2)filters.consistent=false;
+  $('consistent').checked=filters.consistent;
+  $('excludeRow').hidden=!data.prev.length;
+  $('exclude').checked=!!filters.exclude&&!!data.prev.length;
+  $('prevCount').textContent=fmt(data.prev.length);
+  const omit=$('exclude').checked?new Set(data.prev):null;
+  const {list,total}=rank(omit?data.records.filter(r=>!omit.has(r.id)):data.records,filters);
+  data.shown=list.map(r=>r.id);
+  const n=fmt(data.cursor);
+  $('status').textContent=`${data.done?'완료':'중단'} · ${n}개 분석 · 균일 ${fmt(data.uniform)}개 제외 · 주기 확인 ${fmt(data.periodic)}개 · ${data.seconds.toFixed(2)}초`;
+  $('captionResults').textContent=`시드 ${o.seed} · 조건 일치 ${fmt(total)}개 중 ${list.length}개 표시 · 행을 눌러 적용`;
+  const box=$('results');
+  box.replaceChildren();$('exportRank').disabled=!list.length;
+  $('exportRank').onclick=()=>saveRanking(data,list);
+  if(!list.length){
+    const note=document.createElement('p');note.className='empty-results';
+    note.textContent=omit?'이전 규칙을 제외하면 조건에 맞는 결과가 없습니다. 제외 옵션이나 주기 필터를 조정하세요.':data.records.length?'일치하는 규칙이 없습니다. 최소 주기를 낮추거나 복잡도순으로 바꿔 전체 비균일 규칙을 살펴보세요.':'관측한 규칙이 모두 균일한 행을 만들었습니다. 격자 폭이나 초기 상태를 바꿔 보세요.';
+    box.append(note);refreshButtons();return;
+  }
+  const initial=startRow(o);
+  const byStudy=['balanced','stable','vary'].includes(filters.sort);
+  const primary=byStudy?'연구 점수':filters.sort==='mirror'?'대칭도':filters.sort==='scale'?'유사도':'복잡도';
+  box.innerHTML=`<div class="rhead"><span>순위</span><span>초반</span><span>규칙 · 번호</span><span>주기 P</span><span>과도기 μ</span><span>${primary}</span></div>`;
+  list.forEach((r,i)=>{
+    const rule=decode(r.id),btn=document.createElement('button');
+    btn.className='ranked';
+    const isCurrent=cfg.width===o.width&&cfg.steps===o.steps&&cfg.wrap===o.wrap&&!isFormula(cfg.rule)&&encode(cfg.rule)===r.id&&sameRow(initial,initialRow());
+    pressed(btn,isCurrent);
+    const feature=[r.symmetric?'대칭':'',r.similar?'자기유사':''].filter(Boolean).join(' · ');
+    const metric=byStudy?r.adjusted.toFixed(1):
+      ((filters.sort==='mirror'?r.mirror:filters.sort==='scale'?r.scale:r.complexity)*100).toFixed(1)+'%';
+    const seq=r.vector.map(v=>v[0]<0?'균일':v[0]||'—').join(' / ');
+    const widths=widthsAround(o.width);
+    const proof=`<small class="support">W ${widths[0]}–${widths[4]} · P ${seq}</small><small>${r.relation}${r.shift?' · 한 칸 이동':''} · 검출 ${r.seen}/${r.total} · 시드 재현 ${r.verified}/5 · 원점수 ${r.score.toFixed(1)}</small>`;
+    const support=r.checks?`<small class="support">시드별 주기 &nbsp;${r.checks.map(x=>x<0?'균일':x||'미검출').join(' / ')}</small>`:'';
+    btn.title=`R${r.id} · ${r.period?'최초 반복 t = '+r.period.end:'기간 내 미검출'} · 엔트로피 ${r.entropy.toFixed(3)} bit · 변화율 ${(r.activity*100).toFixed(1)}% · 대칭도 ${(r.mirror*100).toFixed(1)}%`;
+    btn.innerHTML=`<span class="rnum">${i+1}</span><canvas aria-hidden="true"></canvas>
+      <span class="rformula">${expression(rule)}<small>R${r.id}${feature?' · '+feature:''}</small>${support}${proof}</span>
+      <span class="rlength">${r.period?fmt(r.period.length)+'세대':'미검출'}</span>
+      <span class="rmu"><span>μ </span>${r.period?fmt(r.period.start):'—'}</span>
+      <span class="rscore">${metric}</span>`;
+    mini(btn.querySelector('canvas'),rule,initial,o);
+    btn.onclick=()=>applyRecord(o,r);
+    box.append(btn);
+  });
+  refreshButtons();
+}
+function saveRanking(data,list){
+  const {o}=data,initial='Q8:'+startRow(o).join('');
+  const rows=[['순위','폭별 주기 (서로 다른 초기 행)','관측 유형','시드 재현 폭 수','규칙 번호','점화식 시드','Snap 입력식','주기 P','과도기 μ','최초 반복 세대','점수','추천 점수','복잡도','대칭도','자기유사도','엔트로피(bit)','변화율','시드별 주기','시드','초기 상태','경계','폭','세대','계수 범위','요청 규칙 수','분석 수','정렬','최소 주기 필터','최대 주기','최소 과도기','최소 엔트로피','최소 변화율','주기 일치 필터','제외한 규칙 번호','초기 행 0..7 = 1 −1 i −i j −j k −k']];
+  list.forEach((r,i)=>rows.push([i+1,r.vector.map((v,k)=>widthsAround(o.width)[k]+'='+v.map(x=>x<0?'균일':x||'미검출').join('/')).join(' | '),r.relation,r.verified,'R'+r.id,equationSeed(decode(r.id)),'Snap('+literal(decode(r.id))+')',r.period?.length??'미검출',r.period?.start,r.period?.end,r.score,r.adjusted,r.complexity,r.mirror,r.scale,r.entropy,r.activity,
+    r.checks?.map((v,j)=>((o.seed+j)>>>0)+'='+(v<0?'균일':v||'미검출')).join(' | '),o.seed,modeLabels[o.mode],o.wrap?'Wrap':'Fixed',o.width,o.steps,poolLabels[o.pool],o.count,data.cursor,sortLabels[filters.sort],filters.minP,filters.maxP,filters.minMu,filters.minH,filters.minChange,filters.consistent,filters.exclude?data.prev.map(n=>'R'+n).join(' '):'',initial]));
+  saveCsv(rows,`QuatLab-S${o.seed}-${o.width}x${o.steps}.csv`);
+}
+
+function setupSearch(){
+  const o=searchPrefs||{width:61,steps:80,count:1000,pool:'base',reps:3,mode:Object.hasOwn(searchModes,cfg.mode)?cfg.mode:'seeded',seed:cfg.seed,wrap:cfg.wrap};
+  if(o.mode==='noise'&&cfg.mode!=='noise')o.mode='seeded';
+  show('특이 규칙 탐색',`
+    <div class="presets">
+      <button data-preset="quick">빠른 탐색</button><button data-preset="all">기본 전수</button>
+      <button data-preset="deep">장주기</button><button data-preset="more">정수 ±8</button><button data-preset="here">현재 조건</button>
+      <label class="size-preset">격자 선택<span class="select"><select id="gridPreset" aria-label="격자 선택" title="격자 폭 × 세대 수">
+        <option value="">직접 입력</option>
+        ${['61x80','32x256','63x500','64x512','127x512','128x1024','255x2048','256x4096','512x8192','1024x16384'].map(d=>`<option value="${d}">${d.replace('x',' × ')}</option>`).join('')}
+      </select>${icon('caret')}</span></label>
+    </div>
+    <div class="search-form" id="sForm">
+      ${menu('searchPool','계수 범위',poolLabels)}
+      ${number('searchCount','규칙 수',1,MAX_COUNT)}
+      ${number('searchWidth','격자 폭',1,MAX_WIDTH)}
+      ${number('searchSteps','세대 수',1,MAX_STEPS)}
+      ${menu('searchMode','초기 상태',Object.fromEntries(Object.entries(searchModes).filter(([id])=>id!=='noise'||cfg.mode==='noise')))}
+      <label><span>시드</span><span class="seed-box"><input id="searchSeed" type="number" required min="0" max="4294967295" inputmode="numeric" step="1" aria-label="시드"><button class="square" type="button" id="dice" aria-label="새 시드로 탐색" title="새 시드로 탐색">${icon('shuffle')}</button></span></label>
+      ${menu('searchBoundary','경계',{wrap:'원형',fixed:'고정'})}
+      ${menu('checks','시드 비교',{1:'한 개',3:'연속 3개',5:'연속 5개'})}
+    </div>
+    <p class="caption">연구 추천은 인접한 5개 폭에서 주기 변화와 재현성을 비교합니다. 시드 3개 이상을 권장합니다.</p>
+    <div class="preview-line"><span>t = 0</span><canvas id="rowSample" aria-label="탐색 초기 행 미리보기"></canvas></div>
+    <div class="search-actions">
+      <div><span id="seedEffect"></span><span id="poolSize"></span></div>
+      <div class="search-cta"><button class="btn outline" id="halt" hidden>중지</button><button class="btn primary" id="rerun">탐색 시작</button></div>
+    </div>
+    <details class="criteria"><summary>범위와 판정 기준</summary>
+      <p>한 시드에서 모든 규칙은 같은 초기 행을 사용합니다. 시드 대칭은 세 칸씩 묶은 무작위 값을 좌우로 반사하고, 시드 희소는 주로 1인 배열에 약 12%의 다른 값을 넣습니다. 현재 행 고정은 시뮬레이션의 t = 0을 가져옵니다.</p>
+      <p>기본은 2,736개, 0 포함은 3,348개입니다. 정수 ±8은 각 성분을 −8~8에서 뽑습니다. 총 83,521개 계수, 4,659,554,988,135,712개 탐색 조합입니다. 서로 다른 계수 조합이 같은 전이표를 만들 수 있습니다. 두 성분까지는 250,020개, 네 성분까지는 4,019,652개 조합입니다. 허수부가 있는 계수를 하나 이상 사용합니다. 실수 계수의 좌우 곱은 한 번만 세며 한 번의 탐색에서는 규칙 번호가 겹치지 않게 뽑습니다. 서로 다른 시드에서 같은 규칙이 다시 상위에 오를 수 있습니다. 직전 목록 제외를 선택하면 앞서 표시한 규칙을 빼고 다시 정렬합니다.</p>
+      <p>격자 폭은 최대 4,096칸, 세대는 최대 65,536회, 한 번에 최대 100,000개 규칙을 계산합니다. 초기 행 t = 0은 세대 수에 포함하지 않습니다. 계산 중 멈추면 완료한 규칙만 표시합니다. 시드나 격자 선택을 바꿨을 때 최대 계산량이 1억 칸을 넘으면 탐색 시작을 눌러 실행하세요.</p>
+      <p>기준 시드에서 한 번이라도 균일해진 규칙을 제외합니다. 첫 번째로 완전히 일치한 두 행이 t = μ와 t = μ + P이면 최소 주기는 P입니다. 미검출은 관측 제한 내에서 같은 행을 찾지 못했다는 뜻입니다.</p>
+      <p>연속 시드 비교는 입력한 시드부터 1씩 증가시키며 같은 규칙을 검사합니다. 최댓값 다음은 0입니다. 결과에는 각 시드의 주기를 순서대로 표시합니다. 기준 주기와 적용은 첫 시드 기준입니다. 연구 점수에는 모든 비교 조건을 사용합니다.</p>
+      <p>관측 마지막 두 구간을 연이어 비교합니다. 한 구간은 세대 수를 4로 나눈 몫으로 정하며 최소 1행, 최대 64행입니다. 1세대만 관측하면 두 구간이 같습니다. 두 구간에서 모두 이웃 조합 10종, 엔트로피 1 bit, 공간 변화율 14%, 시간 변화율 10% 이상이어야 구조 후보가 됩니다. 우연 일치를 보정한 좌우 일치도 0.80 이상을 대칭으로 봅니다. 자기유사성은 각 구간에서 2배와 4배 간격으로 추출한 시공간 표본이 왼쪽, 중앙, 오른쪽 중 같은 위치의 패턴과 모두 0.45 이상 일치할 때 표시합니다. 프랙탈의 수학적 증명과는 구분됩니다.</p>
+      <p>기준 폭 주변의 연속 5개 폭에 초기 행을 중앙 정렬합니다. 동일한 초기 행은 각 폭에서 한 번만 셉니다. 균일해진 경우와 미검출은 검출 수에서 뺍니다. 연구 점수는 검출 비율 30점, 서로 다른 두 개 이상 초기 행에서 주기가 모두 같은 폭당 7점, 3개 이상 폭에서 각 폭의 주기가 시드 간 일치하고 폭에 따라 달라지면 20점, 그중 비례·선형·홀짝 패턴에 10점, 기준 P가 2 이상이면 5점입니다. 단일 초기 행도 폭별 패턴 판정에 포함하며 시드 재현 점수는 주지 않습니다. 패턴은 관측 표본의 가설입니다. 다른 폭에서도 검증하세요. 원형 경계에서 기준 주기의 매 단계가 한 칸 평행이동이면 30점을 뺍니다(최저 0점). 연구 추천은 첫 시드의 폭별 주기열이 같은 앞선 규칙 k개를 세어 원점수를 1 + 0.18k로 나눕니다. 동점은 원점수와 규칙 번호순입니다.</p>
+    </details>
+    <div id="progress" hidden><div id="bar"></div></div><div class="search-status" id="status" role="status"></div>
+    <div id="filters" hidden>
+      ${menu('order','정렬',sortLabels)}
+      ${number('minP','최소 주기',0,MAX_STEPS)}
+      ${menu('limit','결과 수',{15:'15개',30:'30개',50:'50개',100:'100개'})}
+      <button id="exportRank" class="btn outline" title="표시된 순위와 측정값 저장">${icon('save')} CSV</button>
+      <details class="moreFilter"><summary id="advTitle">추가 필터</summary>
+      <div class="tools options">
+        ${number('maxP','최대 주기',0,MAX_STEPS)}${number('minMu','최소 과도기',0,MAX_STEPS)}
+        ${number('minH','최소 엔트로피 (bit)',0,3)}${number('minChange','최소 변화율 (%)',0,100)}
+        <button id="resetRank" class="btn outline">필터 초기화</button>
+      </div><p class="caption">0은 제한 없음입니다. 엔트로피와 변화율은 마지막 분석 구간의 값입니다. 주기 미검출만 볼 때는 주기 조건을 해제하세요.</p></details>
+      <label id="reliableLabel" hidden><input type="checkbox" id="consistent"> 모든 시드에서 주기가 같은 규칙만</label>
+      <label id="excludeRow" hidden><input type="checkbox" id="exclude"> <span>직전 목록의 규칙 <span id="prevCount"></span>개 제외</span></label>
+    </div>
+    <p id="captionResults" hidden class="caption"></p><div id="results"></div>`,true);
+  dialog.classList.add('finder');writeOptions(o);
+  $('order').value=filters.sort;$('minP').value=filters.minP;$('limit').value=filters.limit;
+  $('consistent').checked=filters.consistent;
+  const extras=['maxP','minMu','minH','minChange'];
+  $('minH').step=$('minChange').step='any';
+  $('minH').inputMode=$('minChange').inputMode='decimal';
+  const loadExtras=()=>{for(const name of extras)$(name).value=filters[name];};
+  loadExtras();
+  $('gridPreset').onchange=e=>{
+    if(!e.target.value){$('searchWidth').focus();$('searchWidth').select();return;}
+    const [w,t]=e.target.value.split('x');
+    $('searchWidth').value=w;$('searchSteps').value=t;
+    setSearchPreview('gridPreset',true);
+  };
+  const updateOrder=()=>{
+    if(!recent)return;
+    const invalid=['minP',...extras].find(id=>!$(id).checkValidity());
+    if(invalid){$(invalid).reportValidity();$(invalid).value=filters[invalid];return;}
+    filters={...Object.fromEntries(extras.map(id=>[id,+$(id).value])),sort:$('order').value,minP:+$('minP').value,limit:+$('limit').value,consistent:$('consistent').checked,exclude:$('exclude').checked};
+    showRanking(recent);
+  };
+  $('resetRank').onclick=()=>{
+    filters=defaultFilters();loadExtras();$('minP').value=0;$('order').value='balanced';$('limit').value=15;
+    $('exclude').checked=false;$('consistent').checked=false;updateOrder();
+  };
+  for(const name of [...extras,'order','minP','limit','consistent','exclude'])$(name).onchange=updateOrder;
+  for(const id of ['minP',...extras])$(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+  $('rerun').onclick=beginSearch;$('halt').onclick=finishSearch;
+  $('dice').onclick=()=>{
+    $('searchSeed').value=nextSeed($('searchSeed').valueAsNumber);
+    setSearchPreview('dice');beginSearch();
+  };
+  const presets={
+    quick:{width:61,steps:80,count:1000,pool:'base',mode:'seeded',reps:1},
+    all:{width:61,steps:256,count:2736,pool:'base',mode:'seeded',reps:1},
+    deep:{width:255,steps:2048,count:1000,pool:'pair',mode:'seeded',reps:1},
+    more:{width:61,steps:128,count:1000,pool:'int8',mode:'random',reps:3}
+  };
+  for(const b of content.querySelectorAll('[data-preset]'))b.onclick=()=>{
+    const name=b.dataset.preset;
+    const p=name==='here'?{width:cfg.width,steps:cfg.steps,count:1000,mode:'custom',wrap:cfg.wrap,reps:1,pool:isFormula(cfg.rule)||cfg.rule.some(t=>t.coef>=81)?'int8':!isFormula(cfg.rule)&&cfg.rule.some(t=>t.coef>8)?'full':'base'}:presets[name];
+    writeOptions({...o,...readOptions(),...p});
+    filters={...defaultFilters(),sort:name==='deep'?'long':'balanced'};
+    loadExtras();$('order').value=filters.sort;$('minP').value=0;$('limit').value=15;$('consistent').checked=false;
+    setSearchPreview('preset');
+    if(name!=='here'||estimate(readOptions())<=100000000)beginSearch();
+  };
+  $('sForm').oninput=e=>{
+    if(e.target.tagName==='INPUT')setSearchPreview(e.target.id,e.target.id==='searchSeed');
+  };
+  $('sForm').onchange=e=>{if(e.target.tagName==='SELECT')setSearchPreview(e.target.id);};
+  $('sForm').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();beginSearch();}};
+  setSearchPreview('open',true);
+}
+$('explore').onclick=setupSearch;
+
+// 핵심 항등식과 스냅 순서가 달라지는 수정이 있으면 잘못된 화면을 표시하지 않는다.
+function verify(){
+  const expected=[[1,2,3,4],[2,-1,4,-3],[3,-4,-1,2],[4,3,-2,-1]];
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    const product=expected[i>>1][j>>1]*((i^j)&1?-1:1);
+    const code=(Math.abs(product)-1)*2+Number(product<0);
+    if(exactIndex(hamilton(Q[i],Q[j]))!==code)throw Error('해밀턴 곱 검증 실패');
+  }
+  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let c=-3;c<=3;c++)for(let d=-3;d<=3;d++){
+    const q=[a,b,c,d], scores=[a,-a,b,-b,c,-c,d,-d];
+    if(snap(q)!==scores.indexOf(Math.max(...scores)))throw Error('스냅 검증 실패');
+  }
+}
+$('noiseBtn').onclick=()=>{
+  const active=cfg.mode==='noise', n=cfg.width, original=initialRow();
+  const p=active?cfg.noise:{lo:0,hi:n-1,rate:20,kind:'scatter',radius:0,values:[0,1,2,3,4,5,6,7],base:Array.from(original)};
+  const mask=new Set(p.values);
+  show('노이즈 생성 · 필터',`
+    <p>초기 행에 한 번만 적용합니다. 같은 원본과 설정, 시드로 같은 결과를 재현할 수 있습니다.</p>
+    <div class="options tools">
+      <label>원본<select id="nBase"><option value="base">${active?'노이즈 적용 전':'현재 초기 행'}</option><option value="ones">모두 1</option><option value="current">현재 행에 추가</option></select></label>
+      <label>노이즈 종류<select id="nKind"><option value="scatter">무작위 교체</option><option value="block">연속 구간 교체</option><option value="sign">부호 반전</option></select></label>
+      <label>변경 비율 (%)<input type="number" id="nRate" min="0" max="100" required value="${p.rate}"></label>
+      <label>시드<input type="number" id="nSeed" min="0" max="4294967295" required value="${cfg.seed}"></label>
+    </div>
+    <div class="options tools">
+      <label>첫 위치 x<input id="nLo" type="number" min="0" max="${n-1}" required value="${p.lo}"></label>
+      <label>끝 위치 x<input id="nHi" type="number" min="0" max="${n-1}" required value="${p.hi}"></label>
+      <label>최빈값 필터<select id="nRad"><option value="0">사용 안 함</option><option value="1">3칸</option><option value="2">5칸</option><option value="3">7칸</option></select></label>
+    </div>
+    <p>교체할 수 있는 값</p><div class="noise-pick">${Q.slice(0,8).map((_,i)=>`<button data-state="${i}">${key(i)}</button>`).join('')}</div>
+    <p class="caption">선택 구간 길이에 비율을 곱하고 반올림해 변경할 칸 수를 정합니다. 이미 선택한 유일한 값인 칸은 건너뜁니다. 부호 반전은 값 선택과 무관합니다. 필터는 같은 구간에서 한 번 적용하며 동점이면 현재 값, 그다음 스냅 순서를 따릅니다.</p>
+    <canvas id="noiseSample" aria-label="원본, 노이즈, 필터 결과"></canvas><p class="caption">위부터 원본 · 노이즈 · 최종 결과</p><p id="nInfo" role="status"></p>
+    <div class="modal-actions"><button id="nShuffle" class="btn outline">새 시드</button><button id="nRestore" class="btn outline">원본 복원</button><button id="nApply" class="btn primary">적용</button></div>`,true);
+  $('nKind').value=p.kind;$('nRad').value=p.radius;
+  let opt;
+  const base=()=>$('nBase').value==='ones'?Array(n).fill(0):$('nBase').value==='current'?Array.from(original):p.base.slice();
+  const picks=content.querySelectorAll('[data-state]');
+  function preview(){
+    const kind=$('nKind').value,seed=$('nSeed').valueAsNumber;
+    for(const b of picks){pressed(b,mask.has(+b.dataset.state));b.disabled=kind==='sign';}
+    const noise={kind,lo:$('nLo').valueAsNumber,hi:$('nHi').valueAsNumber,rate:$('nRate').valueAsNumber,radius:+$('nRad').value,values:kind==='sign'?[0]:Array.from(mask).sort(),base:base()};
+    const c=$('noiseSample');c.width=n;c.height=3;
+    opt=null;$('nApply').disabled=true;
+    if(!validSeed(seed)||!validNoise(noise,n)){$('nInfo').textContent='수치 범위와 위치 순서, 교체할 값을 확인하세요.';return;}
+    opt={...cfg,seed,mode:'noise',custom:null,noise};
+    const raw=noisyRow({...opt,noise:{...noise,radius:0}}),out=noisyRow(opt);
+    const g=c.getContext('2d');
+    [noise.base,raw,out].forEach((row,y)=>row.forEach((v,x)=>{g.fillStyle=palette[v];g.fillRect(x,y,1,1);}));
+    const delta=a=>a.reduce((s,v,x)=>s+Number(v!==noise.base[x]),0);
+    $('nInfo').textContent=`원본과 다른 칸 · 노이즈 ${delta(raw)}개 → 최종 ${delta(out)}개 / 전체 ${n}개`;
+    $('nApply').disabled=false;
+  }
+  picks.forEach(b=>b.onclick=()=>{const i=+b.dataset.state;if(mask.has(i))mask.delete(i);else mask.add(i);preview();});
+  content.querySelectorAll('input,select').forEach(e=>e.oninput=preview);
+  $('nShuffle').onclick=()=>{$('nSeed').value=nextSeed(+$('nSeed').value);preview();};
+  const apply=o=>{cfg=o;syncSearchInitial();closeModal();refresh();};
+  $('nApply').onclick=()=>{preview();if(opt)apply(opt);};
+  $('nRestore').onclick=()=>apply({...cfg,mode:'custom',custom:Uint8Array.from(base()),noise:null});
+  preview();
+};
+
+let study=null,results=[],visibleRows=[],page=0,stopSweep=null,retaining=false;
+const wFields=['wLow','wHigh','wInc','wSteps','wMode','wReps'];
+function stopWidth(){
+  stopSweep?.();stopSweep=null;$('wStop').hidden=true;$('wRun').disabled=!sim;
+}
+function clearReport(){
+  if(retaining)return;
+  stopWidth();study=null;results=[];visibleRows=[];page=0;
+  $('wRun').disabled=true;$('summarySave').disabled=true;$('reportP').textContent='계산 준비 중';
+  $('statsRows').replaceChildren();$('wChart').hidden=true;
+  $('matchT').textContent='설정을 확인한 뒤 폭 비교를 실행하세요.';
+  $('pageT').textContent='—';$('backT').disabled=$('nextT').disabled=true;
+}
+function around(){
+  $('wLow').value=Math.max(1,cfg.width-6);$('wHigh').value=Math.min(MAX_WIDTH,cfg.width+6);
+  $('wInc').value=1;$('wSteps').value=cfg.steps;
+}
+function buildTable(){
+  if(retaining){retaining=false;drawRows();plotWidths();return;}
+  around();$('wRun').disabled=false;$('wFilter').value='all';
+  $('wReps').disabled=!seededMode(cfg.mode);
+  $('wReps').value=seededMode(cfg.mode)&&cfg.studyReps?cfg.studyReps:1;
+  $('wMode').value='center';$('wMode').disabled=['noise','custom'].includes(cfg.mode);
+  $('reportP').textContent=`${ruleTag(cfg.rule)} · 기준 폭 ${cfg.width} · ${cfg.wrap?'원형':'고정'} · ${modeLabels[cfg.mode]} · ${sim.period?'P = '+sim.period.length:'주기 미검출'}`;
+  describeWidth();
+  if((cfg.width+6)*cfg.steps*13*+$('wReps').value<=30000000)runWidth();
+}
+function describeWidth(){
+  $('wHelp').textContent=($('wMode').value==='center'?'기준 초기 행의 중앙을 맞추고 양끝을 자르거나 1로 채웁니다.':'같은 생성 방식과 시드로 폭마다 초기 행을 새로 만듭니다.')+' 그래프는 첫 시드의 최소 주기입니다. 미검출 구간은 연결하지 않습니다.';
+}
+function runWidth(){
+  if(!sim)return;
+  const base=study||cfg;
+  for(const k of wFields)if(!$(k).reportValidity())return;
+  const low=+$('wLow').value,high=+$('wHigh').value,inc=+$('wInc').value;
+  if(low>high){$('matchT').textContent='시작 폭은 끝 폭 이하여야 합니다.';return;}
+  clearReport();describeWidth();
+  const o={...JSON.parse(JSON.stringify(base)),custom:base.custom?Array.from(base.custom):null,low,high,inc,steps:+$('wSteps').value,strategy:$('wMode').value,reps:+$('wReps').value};
+  study=o;
+  $('reportP').textContent=`${ruleTag(o.rule)} · 기준 폭 ${o.width} · ${o.wrap?'원형':'고정'} · ${modeLabels[o.mode]} · ${fmt(o.steps)}세대 · 시드 ${Array.from({length:o.reps},(_,i)=>(o.seed+i)>>>0).join(', ')}`;
+  $('wRun').disabled=true;$('wStop').hidden=false;
+  $('matchT').textContent='폭별 주기 계산 중…';
+  const accept=packet=>{
+    if(study!==o)return;
+    for(const item of packet.items){
+      const p=item.runs[0].period?.length,q=results.at(-1)?.runs[0].period?.length;
+      item.diff=p&&q?p-q:null;results.push(item);
+    }
+    if(packet.done)stopWidth();
+    filterWidths(false);
+  };
+  const fallback=()=>{
+    const step=widthBatch(o);results=[];
+    let timer;
+    stopSweep=()=>clearTimeout(timer);
+    const next=()=>{if(study!==o)return;const p=step(24);accept(p);if(!p.done)timer=setTimeout(next,0);};
+    next();
+  };
+  stopSweep=spawnCompute({kind:'widths',opts:o},accept,fallback);
+}
+function filterWidths(reset=true){
+  if(!study)return;
+  if(reset)page=0;
+  const f=$('wFilter').value;
+  visibleRows=results.filter(({runs,diff})=>{
+    const p=runs[0].period;
+    return f==='confirmed'?!!p:f==='open'?!p:f==='vary'?!!diff:f==='non'?!runs[0].uniform:
+      f==='consistent'?runs.length>1&&!!p&&runs.every(x=>x.period?.length===p.length):true;
+  });
+  const count=Math.floor((study.high-study.low)/study.inc)+1;
+  $('matchT').textContent=`${stopSweep?'계산 중':results.length===count?'완료':'중지'} · 폭 ${results.length}/${count}개 · 검출 ${results.filter(x=>x.runs[0].period).length}개 · 표시 ${visibleRows.length}개`;
+  drawRows();plotWidths();
+}
+const widthHeads=['격자 폭 W','최소 주기 P','ΔP','P / W','시작 μ','최초 반복','균일 행','시드별 P'];
+function widthValues({w,runs,diff}){
+  const p=runs[0].period;
+  return [w,p?.length??'미검출',diff,p?p.length/w:null,p?.start,p?.end,runs[0].uniform?'있음':'없음',runs.map(r=>r.period?.length??'미검출').join(' / ')];
+}
+$('cols').innerHTML='<tr>'+widthHeads.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+function drawRows(){
+  const n=Math.ceil(visibleRows.length/25);page=clamp(page,0,Math.max(0,n-1));
+  $('backT').disabled=!page;$('nextT').disabled=page+1>=n;
+  $('pageT').textContent=(n?page+1:0)+' / '+n;
+  $('summarySave').disabled=!visibleRows.length;
+  $('statsRows').innerHTML=visibleRows.slice(page*25,page*25+25).map(item=>{
+    const a=widthValues(item);if(a[2]>0)a[2]='+'+a[2];if(a[3]!=null)a[3]=a[3].toFixed(4);
+    return `<tr class="${item.w===cfg.width?'selected':''}"><td><button data-width="${item.w}">${item.w}</button></td>${a.slice(1).map(v=>'<td>'+(v??'—')+'</td>').join('')}</tr>`;
+  }).join('');
+}
+function plotWidths(){
+  const c=$('wChart');c.hidden=!results.length;if(c.hidden)return;
+  const W=c.clientWidth||500,H=172;c.width=W*2;c.height=H*2;
+  const g=c.getContext('2d');g.scale(2,2);g.font='12px monospace';
+  const max=Math.max(1,...results.map(r=>r.runs[0].period?.length||0));
+  const x=w=>52+(W-84)*(w-study.low)/Math.max(1,study.high-study.low);
+  for(const v of new Set([0,Math.round(max/2),max])){
+    const y=138-v/max*118;
+    g.fillStyle='#323745';g.fillRect(49,y,W-70,1);g.fillStyle='#bac1d5';g.textAlign='right';g.fillText(v,43,y+4);
+  }
+  g.textAlign='center';g.fillText('W '+study.low,52,160);if(study.high!==study.low)g.fillText(study.high,W-32,160);
+  g.strokeStyle='#a78bfa';g.lineWidth=1.6;let prev=null;
+  for(const {w,runs} of results){
+    const p=runs[0].period;if(!p){prev=null;continue;}
+    const u=x(w),v=138-118*p.length/max;
+    if(prev){g.beginPath();g.moveTo(...prev);g.lineTo(u,v);g.stroke();}
+    g.fillStyle=w===cfg.width?'#ffce58':'#54e4d1';g.beginPath();g.arc(u,v,results.length>150?1.5:3,0,2*Math.PI);g.fill();
+    prev=[u,v];
+  }
+}
+window.addEventListener('resize',()=>{if(study)plotWidths();});
+for(const id of wFields)$(id).oninput=()=>{
+  stopWidth();results=[];visibleRows=[];page=0;drawRows();plotWidths();describeWidth();$('reportP').textContent='새 조건 대기 중 · 기준 폭 '+(study||cfg).width;
+  $('matchT').textContent='변경한 조건으로 폭 비교를 실행하세요.';
+};
+$('wDouble').onclick=()=>{
+  if(!sim)return;
+  $('wSteps').value=Math.min(MAX_STEPS,Math.max(1,+$('wSteps').value)*2);
+  runWidth();
+};
+$('wRun').onclick=runWidth;$('wStop').onclick=()=>{stopWidth();filterWidths(false);};
+$('wAround').onclick=()=>{if(sim){clearReport();around();$('wMode').value='center';$('wMode').disabled=['noise','custom'].includes(cfg.mode);$('wReps').disabled=!seededMode(cfg.mode);if(!seededMode(cfg.mode))$('wReps').value=1;runWidth();}};
+$('wFilter').onchange=()=>filterWidths();
+$('backT').onclick=()=>{page--;drawRows();};$('nextT').onclick=()=>{page++;drawRows();};
+$('statsRows').onclick=e=>{
+  const b=e.target.closest('[data-width]');if(!b||!study||!sim)return;
+  const w=+b.dataset.width;
+  stopWidth();filterWidths(false);
+  const row=widthRow(study,w),regen=study.strategy==='regen'||w===study.width;
+  cfg={rule:readSeed(equationSeed(study.rule)),steps:study.steps,width:w,wrap:study.wrap,seed:study.seed,
+       mode:regen?study.mode:'custom',noise:regen?study.noise:null,custom:row};
+  retaining=true;syncSearchInitial();refresh(false,{retain:true});$('viewer').scrollIntoView({block:'start'});
+};
+$('summarySave').onclick=()=>{
+  const o=study;
+  const seeds=Array.from({length:o.reps},(_,i)=>(o.seed+i)>>>0).join(' / ');
+  const base=Array.from({length:o.reps},(_,i)=>'Q8:'+startRow(o,i).join('')).join(' / ');
+  saveCsv([[...widthHeads,'점화식 시드','관측 세대','경계','기준 폭','초기 조건','전개','시드','기준 초기 행 (0~7)'],...visibleRows.map(r=>[...widthValues(r),equationSeed(o.rule),o.steps,o.wrap?'Wrap':'Fixed',o.width,o.mode,o.strategy,seeds,base])],'QuatLab-'+ruleFile(o.rule)+'-widths.csv');
+};
+
+verify(); setup(); refresh(); resize();
+</script>
+</body>
+</html>

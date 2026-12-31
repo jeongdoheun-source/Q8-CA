@@ -1,0 +1,386 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,geometry}
+\usepackage{tikz}
+\usepackage[unicode,colorlinks,linkcolor=sea,urlcolor=sea]{hyperref}
+\geometry{left=24mm,right=24mm,top=25mm,bottom=24mm,headheight=16pt,headsep=10mm}
+
+
+\definecolor{ink}{HTML}{152C42}\definecolor{sea}{HTML}{006B68}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea} $Q_8$ \quad CELLULAR AUTOMATA}
+\fancyhead[R]{\small\sffamily\color{ink}Periodic dynamics on the quaternion group}
+\fancyfoot[L]{\footnotesize\sffamily\color{sea}Q8-CA \quad / \quad Research preprint \quad / \quad v1.1 \quad EN}
+\fancyfoot[R]{\sffamily\thepage\enspace/\enspace 11}
+\setlength\parindent{0pt}\setlength\parskip{6pt}
+\renewcommand\baselinestretch{1.17}
+\renewcommand\arraystretch{1.18}
+\newcommand{\head}[1]{{\Large\bfseries\sffamily\color{ink}#1\par}\vspace{5pt}}
+\newcommand{\sub}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\thm}[1]{\textsf{\textbf{\color{sea}#1}}\quad}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sn}{\operatorname{Snap}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Q}{Q_8}
+\newcommand{\dd}{\delta}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\capline}[1]{\par\smallskip{\footnotesize\sffamily\bfseries\color{sea}#1\par}\vspace{-5pt}}
+\newcommand{\jump}[2]{\hyperlink{page.#1}{#2\hfill #1}}
+\hypersetup{pdftitle={Classification and Periodic Dynamics of Quaternionic Cellular Automata},pdfsubject={Q8 cellular automata, signed shifts, recurrence},pdfauthor={JeongDH}}
+\begin{document}\setlength{\emergencystretch}{2em}
+\raggedbottom
+{\sffamily\color{sea} DISCRETE DYNAMICS \quad / \quad RESEARCH ARTICLE}\par
+\vspace{3mm}
+{\fontsize{22}{28}\selectfont\bfseries\sffamily\color{ink}Quaternionic Cellular Automata\\[2pt]{\fontsize{16}{21}\selectfont Classification, Periodic Configurations and\\ Concentration of the Eventual Period}\par}
+{\large\sffamily\bfseries\color{sea}JeongDH\par}
+
+\vspace{3mm}
+\sub{Abstract}
+We classify tie-free maps on the quaternion group obtained by projecting a sum of two left products. We require the square of the update eventually to act as a signed shift on every finite ring, with a common sign. Exactly 96 local tables satisfy this condition, all obtained from one representative. We encode their recurrent configurations by cyclic words with a quaternion product constraint and derive an exact count asymptotic to $(3+2\sqrt2)^N$. For independent uniform initial symbols, we also prove an exponentially small upper bound on the probability of an eventual period below the signed-shift bound.
+
+
+
+
+\sub{1 \quad Research question and context}
+Counting periodic rows and predicting the eventual period of a random row involve different samples. Many initial rows may reach a single cycle. Boyle and Lee [1] studied jointly periodic points of surjective one-dimensional cellular automata. We start from a family of projected local maps and classify its tables. Theorem 2 counts periodic rows, while Theorem 3 samples all initial rows, including transients.
+
+{\small\textbf{Keywords}\quad quaternion group, cellular automata, periodic points, transfer matrices, silver ratio, least period}
+\vspace{3mm}
+\sub{Guide to the results}
+\hrule\smallskip
+\jump{2}{Theorem 1. Which tables eventually act as a signed shift in two steps?}\par
+\jump{5}{Theorem 2. How many rows are periodic at each width?}\par
+\jump{7}{Theorem 3. How often does a random row reach the maximal period?}\par
+\jump{9}{Appendix. Worked example and verification procedure}\par
+\jump{10}{Appendix C. QuatLab and rule seeds}\par
+\jump{11}{Appendix D. Replication and contributions}\par
+\smallskip\hrule
+{\small\sffamily\color{ink}Contribution statement. The author proposed the experimental approach and helped develop the test program. Generative AI derived the formulas, drafted the proofs and wrote the manuscript. See page 11.\par}
+\newpage
+\head{2 \quad Model and necessary conditions}
+Let $\Q=\{1,-1,i,-i,j,-j,k,-k\}$ with $i^2=j^2=k^2=ijk=-1$. Equip $\mathbb H\simeq\mathbb R^4$ with its Euclidean inner product. For fixed $A,B\in\mathbb H$, let $\sn$ select the element of $\Q$ with greatest inner product with its argument. We require a unique maximizer for each of the 64 input pairs. This also excludes the zero vector.
+\[
+ f(c,r)=\sn(Ac+Br),\qquad (FX)_x=f(X_x,X_{x+1}),\quad (SX)_x=X_{x+1}.
+\]
+We update $X\in\Q^{\mathbb Z/N\mathbb Z}$ synchronously. The property to be classified is given below. The entry time may depend on the width and the initial row.
+\begin{equation}
+ \exists\eps\in\{\pm1\}\quad\forall N\ge1\quad\forall X\quad
+ \exists t_0\quad\forall t\ge t_0:\quad F^{t+2}X=\eps SF^tX. \tag{1}
+\end{equation}
+\thm{Theorem 1} Exactly 96 distinct local tables satisfy (1), with 48 for each sign. For each table, $X$ is temporally periodic if and only if $F^2X=\eps SX$.
+
+\sub{Proof I \quad Configurations with constant spatial ratio}
+Right multiplication by any element of $\Q$ is a signed coordinate permutation and hence commutes with the unique projection. Thus
+\[
+ p(g)=f(1,g)=\sn(A+Bg),\qquad f(c,r)=p(rc^{-1})c.
+\]
+Consequently $p$ determines the table and conversely. The update commutes with shifts and global sign reversal. Whenever the order of $g$ divides $N$, take $X_x=g^xc$. Its common ratio $g$ becomes $p(g)gp(g)^{-1}$ after one step. The central ratios $\pm1$ remain fixed, so (1) gives
+\[
+ p(1)^2=\eps,\qquad p(-1)^2=-\eps.
+\]
+For an imaginary unit $g$, the next ratio is $\pm g$. A fixed ratio would require $p(g)^2=\eps g$, whereas every square in $\Q$ is real. The same argument applies to $-g$. Thus the two ratios alternate, and $p(g)$ lies on a different imaginary axis from $g$. As the ratio $g$ recurs arbitrarily late, (1) gives
+\[
+ p(-g)p(g)=\eps g\qquad(g=i,j,k).
+\]
+Reversing the product gives $-\eps g$, accounting for the three negative inputs. There are two choices of sign, $2\cdot6$ choices at the central elements and $4^3$ choices on the imaginary axes. This leaves $1\,536$ candidates.
+
+\sub{Proof II \quad Normalization}
+Extend $\alpha\in\mathrm{Aut}(\Q)$ by real linearity and take $\eta,\delta\in\{\pm1\}$. Set
+\[
+ p'(g)=\eta\alpha\bigl(p(\delta\alpha^{-1}(g))\bigr),\qquad
+ (A',B')=(\eta\alpha(A),\eta\delta\alpha(B)).
+\]
+The extension of $\alpha$ fixes the real axis and acts by a multiplicative signed coordinate permutation. The transformation therefore preserves realizability and changes the sign in the necessary conditions to $\delta\eps$.
+\newpage
+\head{3 \quad From 16 candidates to one representative}
+Choose $\delta$ to make the sign positive and $\eta$ to set $p(1)=1$. There are 24 automorphisms, with six choices for the image of $i$ and four for that of $j$. Send $p(-1)$ to $i$, then use the unique remaining rotation that sends $p(i)$ to $j$. This forces $p(-i)=-k$. Uniqueness at each step gives $2\cdot2\cdot24=96$ distinct candidates per normal form. The only free choices are
+\[
+ p(j)\in\{\pm i,\pm k\},\qquad p(k)\in\{\pm i,\pm j\}
+\]
+The product conditions in Section 2 determine $p(-j)$ and $p(-k)$.
+
+\sub{Proof III \quad Elimination by strict inequalities}
+Write $(e_0,\ldots,e_7)=(1,-1,i,-i,j,-j,k,-k)$. Whenever $p(e_a)\ne e_b$, uniqueness requires
+\[
+ D_{ab}=\langle p(e_a)-e_b,A+Be_a\rangle>0
+\]
+In each row of Table 1, the listed terms sum identically to zero. Read the rows in order, skipping candidates already eliminated.
+\capline{Table 1 \quad Eliminating 15 normal forms}
+\begin{center}
+\begin{tabular}{cccl}
+\toprule
+$p(j)$ & $p(k)$ & Subscripts of terms summing to zero & Eliminated\\\midrule
+$i$ & Any & $44,\ 02,\ 20$ & 4\\
+$k$ & Any & $40,\ 02,\ 33$ & 4\\
+Remaining & $i$ & $70,\ 03,\ 22$ & 2\\
+Remaining & $-j$ & $77,\ 03,\ 30$ & 2\\
+$-i$ & $-i$ & $06,\ 77,\ 10,\ 44$ & 1\\
+$-k$ & $-i$ & $77,\ 04,\ 40$ & 1\\
+$-i$ & $j$ & $70,\ 05,\ 44$ & 1\\\bottomrule
+\end{tabular}
+\end{center}
+Indeed, for $u_{ab}=p(e_a)-e_b$, the coefficients of $A$ and $B$ are $\sum u_{ab}$ and $\sum u_{ab}e_a^{-1}$. In the first row these vanish because $(i-j)+(1-i)+(j-1)=0$ and $(i-j)(-j)+(1-i)+(j-1)(-i)=0$. The same two sums verify every row. Strict positivity of each term yields a contradiction.
+
+The sole surviving normal form has output code $02477242$. Choose the representative
+\[
+\begin{array}{c|rrrrrrrr}
+g&1&-1&i&-i&j&-j&k&-k\\\hline
+P(g)&i&1&j&k&k&i&i&j
+\end{array}
+\]
+For $A=1+5i+4j+4k$ and $B=-1+5i+4j+4k$, direct substitution gives $P$ with a minimum winning margin of 2. Taking $\delta=-1,\eta=1,\alpha(i)=i,\alpha(j)=-k$ gives the surviving normal form. This proves realizability of precisely one class. We next prove (1) for all 96 of its tables.
+\newpage
+\head{4 \quad Entry into a cycle and reconstruction}
+\sub{Proof IV \quad Sufficiency}
+Define spatial ratios $g_x=X_{x+1}X_x^{-1}$. For adjacent ratios $g,h$, the new ratio $z$ and the local two-step condition $K$ are
+\[
+ z(g,h)=p(h)g p(g)^{-1},\qquad
+ K(g,h)\ \Longleftrightarrow\ p(z(g,h))p(g)=\eps g.
+\]
+Under the transformation in Section 2, put $g'=\delta\alpha(g),h'=\delta\alpha(h)$. Then
+$z'(g',h')=\delta\alpha(z(g,h))$ and $K'(g',h')=K(g,h)$. It suffices to check the local identities for $P$ with $\eps=-1$. This argument needs no change of coordinates on the entire ring.
+
+Use the codes of Section 3. Let $H$ contain every code except 1 (the quaternion $-1$). The middle column lists outputs in order of increasing input code for $h$, from 0 to 7.
+\capline{Table 2 \quad Ratio update and shift test for the representative}
+\begin{center}
+\begin{tabular}{ccc}\toprule
+Code of $g$ & Codes of $z(g,h)$ & Codes of $h$ satisfying $K$\\\midrule
+$0,4,7$ & $0\ 3\ 6\ 5\ 5\ 0\ 0\ 6$ & $H$\\
+$1$ & $3\ 1\ 5\ 7\ 7\ 3\ 3\ 5$ & $1$\\
+$2,5$ & $4\ 7\ 3\ 0\ 0\ 4\ 4\ 3$ & $0,2,5,6,7$\\
+$3,6$ & $7\ 5\ 0\ 2\ 2\ 7\ 7\ 0$ & $0,3,4,5,6$\\\bottomrule
+\end{tabular}
+\end{center}
+Mark each edge of ratio $\eps$. By Table 2, $z(g,h)=\eps$ exactly when $g=h=\eps$. If all edges are marked, every $K$ already holds. Otherwise, every run of marks loses its rightmost edge at each step.
+
+For three unmarked ratios $g,h,k$, we have $K(z(g,h),z(h,k))$. Indeed, if $h$ has code $0,5,6$, the first output lies in $\{0,4,7\}$. For $h$ coded $2,7$, the outputs lie in $\{0,3,6\}$ and $\{0,3,4,5,6\}$ respectively. For $h$ coded $3,4$, they lie in $\{0,2,5\}$ and $\{0,2,5,6,7\}$. Thus every $K$ holds by time $N$.
+
+When all tests hold, $F^2X=\eps SX$, so $F^{4N}X=X$. Conversely, a periodic row recurs arbitrarily late and hence passes every test from the outset. The split by sign follows from $\eps=-\delta$. \hfill$\square$
+
+\sub{Corollary \quad Reconstructing the ring from a single site}
+For a periodic row, put $y_t=(F^tX)_0$. Then
+\begin{equation}
+ (F^tX)_x=\eps^x y_{t+2x},\qquad y_{t+1}=f(y_t,\eps y_{t+2}),\qquad
+ y_{t+2N}=\eps^N y_t. \tag{2}
+\end{equation}
+Iterating the two-step shift gives the first identity. Conversely, substituting a sequence satisfying the last two identities into the first recovers the ring and update rule. Fixing the time origin makes this correspondence bijective.
+\newpage
+\head{5 \quad Exact enumeration of periodic configurations}
+Let $A_\eps(N)$ count rows that return to themselves after a positive number of steps. Distinct rotations count separately. An orbit of least period $d$ contributes $d$ rows.
+
+\thm{Theorem 2} Let $R_n,V_n,W_n$ be the sums of the $n$th powers of the roots, counted with multiplicity, of the following polynomials, respectively:
+\[
+ x^2-6x+1,\qquad x^3+x^2+x-1,\qquad x^3+x^2+3x+1.
+\]
+With $b=\eps^N$, for every $N\ge1$ we have
+\begin{equation}
+ \boxed{A_\eps(N)=R_N+2V_{2N}+4bW_N+6+2(-1)^N+4b.}\tag{3}
+\end{equation}
+In particular, $A_\eps(N)\sim(3+2\sqrt2)^N$. At every even width, both signs give exactly the same count.
+
+\sub{Proof I \quad Temporal ratios and the silver ratio}
+Set $u_t=y_{t+1}y_t^{-1}$ in (2). Then $u_t=p(\eps u_{t+1}u_t)$. Substitute $p(g)=\eta\alpha(P(\delta\alpha^{-1}(g)))$ and $u_t=\eta\alpha(v_t)$. Since $\delta\eps=-1$, we obtain
+\[
+ v_t=P(-v_{t+1}v_t),\qquad v_t\in\{1,i,j,k\}.
+\]
+Substitution into $P$ shows that 1 is isolated with a self-loop. On the other three symbols only $jj$ and $kk$ are forbidden. The adjacency matrix $C$ and the quotient $B_0$ for the classes $\{i\}$ and $\{j,k\}$ are
+\[
+ C=\begin{pmatrix}1&1&1\\1&0&1\\1&1&0\end{pmatrix},
+ \qquad B_0=\begin{pmatrix}1&2\\1&1\end{pmatrix}.
+\]
+The eigenvalues of $B_0$ are $1\pm\sqrt2$. A ring of width $N$ gives a word of length $m=2N$, so the larger eigenvalue contributes the scale $(3+2\sqrt2)^N$. To determine the leading coefficient we must still impose the boundary condition
+\[
+ w=v_{m-1}\cdots v_1v_0=b.
+\]
+Indeed, (2) gives $v_{t+m}=v_t$, while $\eta^m=1$ and $\alpha$ fixes $\pm1$. Conversely, when the product is the central element $b$, every cyclic permutation has the same product. For each of eight choices of $y_0$, reconstruction by $y_{t+1}=u_ty_t$ satisfies (2). Thus every admissible word with a specified origin gives exactly eight rows.
+
+\sub{Why the order of multiplication matters}
+For instance, $iiijij$ and $iijiij$ have the same symbol counts and both satisfy the local constraints. Their products in the order above are $+1$ and $-1$, respectively. Symbol counts alone cannot test the boundary condition.
+\begin{center}
+\begin{tikzpicture}[line width=.85pt,draw=sea,every node/.style={circle,draw=sea,fill=sea!7,minimum size=7mm,text=ink}]
+\node (a) at (0,0) {$i$};
+\node (b) at (2,0) {$j$};
+\node (c) at (4,0) {$k$};
+\draw[<->] (a)--(b);
+\draw[<->] (b)--(c);
+\draw[<->] (a) to[bend left=27] (c);
+\draw[->] (a) to[out=135,in=225,looseness=5] (a);
+\node (d) at (6,0) {$1$};
+\draw[->] (d) to[out=45,in=-45,looseness=5] (d);
+\end{tikzpicture}\\
+{\footnotesize\sffamily\color{sea}Figure 1. Allowed temporal ratios. The symbol 1 forms a separate loop.}
+\end{center}
+\newpage
+\head{6 \quad The boundary constraint and leading coefficient}
+\sub{Proof II \quad Weighted traces}
+The word of all ones contributes $4(1+b)$ rows since it is allowed only for $b=1$. For words over the remaining three symbols, use the four characters defined by $\chi_{ad}(i)=a,\chi_{ad}(j)=d,\chi_{ad}(k)=ad$ and $\chi_{ad}(-1)=1$, where $a,d\in\{\pm1\}$. For $w\in\Q$,
+\[
+ 8\mathbf1_{\{w=b\}}=\sum_{a,d}\chi_{ad}(w)+4b\,\mathrm{Re}(w).
+\]
+Both sides vanish at imaginary units. At real units the character sum equals 4 and the real part distinguishes the signs. Expanding the matrix product gives $\tr[(\diag(a,d,ad)C)^m]$ for the sum of each character over cyclic words with a specified origin.
+\capline{Table 3 \quad Characteristic polynomials of the weighted matrices}
+\begin{center}
+\begin{tabular}{cc}\toprule
+$(a,d)$ & Characteristic polynomial of $\diag(a,d,ad)C$\\\midrule
+$(+,+)$ & $(x+1)(x^2-2x-1)$\\
+$(+,-)$ & $(x-1)(x^2+1)$\\
+$(-,+),(-,-)$ & $x^3+x^2+x-1$\\\bottomrule
+\end{tabular}
+\end{center}
+The four traces sum to $R_N+2V_{2N}+2+2(-1)^N$. For the real part use the following representation, with $\mathrm i$ denoting the complex imaginary unit:
+\[
+ \rho(i)=\begin{pmatrix}\mathrm i&0\\0&-\mathrm i\end{pmatrix},\quad
+ \rho(j)=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad \rho(k)=\rho(i)\rho(j).
+\]
+Then $\tr\rho(w)=2\mathrm{Re}(w)$. Form the $6\times6$ block matrix $D$ with $D_{uv}=C_{uv}\rho(u)^{\mathsf T}$ for $u,v\in\{i,j,k\}$. Multiplication of the transposed factors gives the transpose of the reversed product. Thus $\tr(D^m)$ is twice the sum of the real parts. Direct expansion gives
+\[
+ \det(xI_6-D)=x^6+x^4+3x^2+1.
+\]
+Newton's identities give the same result from the traces $(0,-2,0,-10,0,10)$. Squaring the eigenvalues gives each root for $W$ twice, so $\tr(D^{2N})=2W_N$. Adding the real-part contribution $4bW_N$ and the preceding two sums gives (3).
+
+\sub{Asymptotics}
+We have $R_N=(3+2\sqrt2)^N+(3-2\sqrt2)^N$. Both cubics have positive derivatives. Their real roots lie in $(0.5436,0.5437)$ and $(-0.362,-0.361)$, respectively. The squared modulus of either nonreal root is the reciprocal of the modulus of the real root. Since $1/0.5436<1.84$ and $\sqrt{1/0.361}<1.665$,
+\[
+ A_\eps(N)=(3+2\sqrt2)^N+O(1.84^N).\qquad\square
+\]
+\newpage
+\head{7 \quad Period concentration for random initial rows}
+Theorem 2 counts configurations on cycles. Now choose an initial row uniformly among all $8^N$ rows and let $T$ be the least period of the cycle it reaches. Each cycle is therefore weighted by the size of its basin of attraction.
+
+\thm{Theorem 3} Put $D_N=2N$ if $\eps^N=1$ and $D_N=4N$ if $\eps^N=-1$. Then $T\mid D_N$ and, for $N\ge12$,
+\[
+ \boxed{\Pr(T<D_N)\le\omega(D_N)
+ \left[1-\left(\frac78\right)^6\right]^{\lfloor N/12\rfloor}.}
+\]
+Here $\omega$ counts distinct prime factors. Since $\omega(D_N)\le\log_2 D_N$, the probability decays exponentially. In particular, for all sufficiently large widths the bound $D_N$ is attained. No assumption of equal basin sizes is needed.
+
+\sub{Proof I \quad Determining one site from local data}
+On cycles $F^{2N}=\eps^N I$, giving the divisibility claim. Put $G=\eps S^{-1}F^2$ and $Y=G^NX$. Then $Y=\eps^NF^{2N}X$ and $F^{2N}X$ is already periodic. Even when $\eps^N=-1$, sign reversal on a cycle equals $F^{2N}$, so $Y$ lies on the same eventual orbit.
+
+We claim that $Y_i=(GX)_i$ whenever both initial edges $g_{i-1},g_i$ are unmarked. For $m\ge1$, a difference at site $i$ between $G^mX$ and $G^{m+1}X$ requires a failed test $K$ at site $i-m-1$ at time $2m$. By Section 4, at time $2m-1$ a mark must then occur at one of the sites
+\[
+ i-m-1,\quad i-m,\quad i-m+1
+\]
+Hence all $2m$ consecutive initial edges starting there must be marked. Each of the three intervals contains $i-1$ or $i$, a contradiction. Under the stated condition the three initial sites centered at $i$ therefore determine $Y_i$.
+
+\sub{Proof II \quad A short period forces a match between two blocks}
+If $T<D_N$, then $F^{D_N/p}Y=Y$ for some prime $p\mid D_N$. If $D_N/p=2k$, we get $Y=\eps^k S^kY$. The only case with $N\mid k$ has $D_N=4N$ and $p=2$, forcing the impossible equality $Y=-Y$. Otherwise $k$ generates a subgroup of order $p$ in the cyclic shift group, since $k=N/p$ or $k=2N/p$ with $p$ odd in the second case. Taking a suitable power gives, for a fixed sign $\sigma$,
+\[
+ Y_i=\sigma Y_{i+h},\qquad h=\lfloor p/2\rfloor N/p,\qquad N/3\le h\le N/2.
+\]
+If $D_N/p$ is odd, then $D_N=2N$, $p=2$ and $N$ is odd. With $h=(N-1)/2$, we get
+\[
+ Y_i=\eps^h f(Y_{i+h},Y_{i+h+1}).
+\]
+\newpage
+\head{8 \quad Probability bound and finite examples}
+\sub{Proof III \quad Disjoint blocks of initial sites}
+In both cases consider the initial blocks $[i-1,i+1]$ and $[i+h-1,i+h+2]$. The first symbol and the internal ratios of each block determine that block bijectively. These coordinates are independent and uniform, so all five internal edges are unmarked with probability $(7/8)^5$.
+
+On this event, the local argument in Section 7 determines each side of the comparison from its own block. The conditioning factors across blocks, preserving independence. Right multiplication of the entire left block by a common quaternion unit preserves all ratios and multiplies the output on the right by the same unit. The left output is therefore uniform. Whatever the right output, the conditional probability of a mismatch is $7/8$.
+
+Set $M=\lfloor N/12\rfloor$ and choose $i=1+4j$ for $0\le j<M$. The two families of blocks lie in $[0,4M-1]$ and $[h,h+4M-1]$. As $4M\le h,N-h$, all blocks are disjoint. The locally certified mismatch events are independent and each has probability $(7/8)^6$. For a fixed prime $p$, the probability that none occurs is $[1-(7/8)^6]^M$. A union bound over the prime divisors proves Theorem 3. \hfill$\square$
+
+\sub{A finite example}
+At width 5 we followed all $8^5=32\,768$ initial rows for each of three tables, using the output codes of Section 3.
+\capline{Table 4 \quad Two sampling schemes at width 5}
+\begin{center}
+\begin{tabular}{ccrrr}\toprule
+Sign & Code of $p$ & Periodic rows & $D_5$ & Initial rows with $T=D_5$\\\midrule
+$+1$ & $02642642$ & $6\,568$ & 10 & $32\,360$\\
+$+1$ & $13753753$ & $6\,568$ & 10 & $31\,800$\\
+$-1$ & $20466224$ & $6\,728$ & 20 & $31\,480$\\\bottomrule
+\end{tabular}
+\end{center}
+The first two tables differ by a global output sign. Their periodic counts coincide, yet the numbers of initial rows reaching the maximal period differ by 560. Width 5 lies outside the range of the probability bound in Theorem 3.
+\sub{Application \quad A probability guarantee at width 120}
+Even width gives $D_{120}=240$ for both signs. Since $240=2^4\cdot3\cdot5$ has three distinct prime factors, Theorem 3 yields
+\[
+ \Pr(T=240)\ge 1-3\left[1-(7/8)^6\right]^{10}>0.9922.
+\]
+For each of the 96 rules, at least 99.22\% of all initial rows reach a cycle of least period 240. This is a theoretical lower bound.
+
+\newpage
+\head{Appendix \quad Worked example and verification}
+\sub{A \quad Evaluating (3) at width three}
+The power sums can be evaluated without approximating any roots. For example, each root $x$ for $V$ satisfies $x^3=-x^2-x+1$. Multiply by $x^{n-3}$ and sum over all three roots. The other two recurrences follow in the same way.
+\[
+\begin{array}{ll}
+ R_n=6R_{n-1}-R_{n-2}, & (R_0,R_1)=(2,6),\\
+ V_n=-V_{n-1}-V_{n-2}+V_{n-3}, &(V_0,V_1,V_2)=(3,-1,-1),\\
+ W_n=-W_{n-1}-3W_{n-2}-W_{n-3}, &(W_0,W_1,W_2)=(3,-1,-5).
+\end{array}
+\]
+At $N=3$ we obtain $R_3=198$, $V_6=11$, $W_3=5$ and $b=\eps$.
+\[
+ A_\eps(3)=198+2(11)+4b(5)+6-2+4b=224+24b.
+\]
+This gives $A_+(3)=248$ and $A_-(3)=200$.
+\sub{B \quad Reproducibility and scope}
+{\small
+The script \texttt{audit.py} reconstructs the 96 tables from their coefficients and checks the inequalities and local identities. Separately, \texttt{independent.py} counts closed walks on 64 vertices, admitting $(a,b)\to(b,c)$ precisely when $f(f(a,b),f(b,c))=\eps b$. All 6,144 traces for the 96 tables at widths 1 through 64 agreed with (3). These computations supplement the general proofs.
+
+Extract the archive and run these commands in its directory with Python 3.9 or later. The last command prints both counts at width three.
+\begin{verbatim}
+python audit.py
+python independent.py
+python audit.py 3
+\end{verbatim}
+
+The results assume a tie-free projection of two left products as in Section 2 and property (1). Mixed multiplication, three inputs and ties remain outside this classification. Appendix D details the respective contributions of the author and generative AI. Independent peer review and a comprehensive novelty assessment are pending.}
+\sub{Reference}
+{\small [1] M. Boyle and B. Lee, Jointly periodic points in cellular automata: Computer explorations and conjectures, \textit{Experimental Mathematics} 16 (2007), 293--302. DOI \href{https://doi.org/10.1080/10586458.2007.10129005}{10.1080/10586458.2007.10129005}.}
+\newpage
+\head{Appendix C \quad QuatLab and rule seeds}
+The author used \textbf{QuatLab}, a browser-based simulator, to explore candidate update formulas and inspect space-time patterns. Open the included \texttt{index.html} directly in a browser. The seeds below identify reproducible rules. They do not establish the chronology of discovery.
+\sub{C.1 \quad Reading a rule seed}
+The sites $L,C,R$ are the left, center and right cells. The last three letters of a \texttt{Q1} seed encode multiplication in that order. A letter \texttt{L} places the coefficient before the cell and \texttt{R} places it after the cell. A middle \texttt{R}, for example, gives $CA$. A free expression can follow \texttt{F1:}. Apply $\sn$ once to the complete sum.
+\sub{C.2 \quad Representative rules from Theorem 1}
+Use the following two coefficients. The coefficient of the left cell is zero in all four rows of Table 5.
+\[
+ U=1+5i+4j+4k,\qquad V=-1+5i+4j+4k.
+\]
+\capline{Table 5 \quad Representative tables and simulator inputs}
+\begin{center}\small
+\begin{tabular}{clccc}\toprule
+ID & Rule seed & Before projection & $\eps$ & Code of $p$\\\midrule
+A & \texttt{Q1-12123146174963-LLL} & $UC+VR$ & $-1$ & $20466224$\\
+B & \texttt{Q1-12123146176217-LLL} & $UC-VR$ & $+1$ & $02642642$\\
+C & \texttt{Q1-10386868595997-LLL} & $-UC-VR$ & $-1$ & $31577335$\\
+D & \texttt{Q1-8696911291335-LLL} & $-UC+VR$ & $+1$ & $13753753$\\\bottomrule
+\end{tabular}\end{center}
+A gives the representative $P$ in Section 3. The rows of Table 4 correspond to B, D and A, in that order. The following free expression reproduces A.
+\begin{center}\texttt{F1:0*L+(1+5i+4j+4k)*C+(-1+5i+4j+4k)*R}\end{center}
+\sub{C.3 \quad Formulas used in the exploratory phase}
+\capline{Table 6 \quad Two rules outside the scope of Theorem 1}
+\begin{center}\small
+\begin{tabular}{llc}\toprule
+Rule seed & Before projection & Outside scope\\\midrule
+\texttt{Q1-101607-LLL} & $jL-iC+kR$ & Three inputs\\
+\texttt{Q1-376923-LRL} & $C(-1+i+j+k)+(i-j-k)R$ & Mixed sides\\\bottomrule
+\end{tabular}\end{center}
+The legacy identifier \texttt{R376923} gives the second formula. The period and counting results in this paper do not cover these two exploratory rules.
+\newpage
+\head{Appendix D \quad Replication and contributions}
+\sub{D.1 \quad Reproducing a trajectory}
+Open the equation editor in QuatLab, paste a string from Table 5 into the rule seed field and apply it. Select Wrap, seeded random initial data, initial seed 1151 and 512 generations. Use no noise or filters. Set the width $N$ as in Table 7. The accompanying README maps these controls to the Korean interface.
+
+The rule seed selects the update map. The initial seed selects the starting row. Table 7 reports runs made for this edition. The initial seed 1151 is a replication setting, not a claim about the original discovery runs. The first repeated row appears at time $\mu+T$, where $\mu$ is the entry time and $T$ the least period.
+\capline{Table 7 \quad Observed $(\mu,T)$ for the four rules in Table 5}
+\begin{center}
+\begin{tabular}{ccccc}\toprule
+$N$ & A & B & C & D\\\midrule
+5 & $(0,20)$ & $(1,10)$ & $(0,20)$ & $(1,10)$\\
+61 & $(2,244)$ & $(2,122)$ & $(2,244)$ & $(2,122)$\\
+120 & $(2,240)$ & $(3,240)$ & $(2,240)$ & $(3,240)$\\\bottomrule
+\end{tabular}\end{center}
+For example, at width 61, row 246 for A repeats row 2. At widths of at least three the simulator changes the first cell if a random row is constant. This sampling mode therefore differs from the independent uniform model in Theorem 3.
+
+Run \texttt{node verify-seeds.cjs} with Node.js to reproduce all 12 entries using the engine embedded in the HTML. For each of the 96 rules, all $8^3=512$ input triples gave identical outputs for the rule seed, free expression and CSV table.
+\sub{D.2 \quad Author contributions and use of generative AI}
+\textbf{Author.} The author proposed the experimental approach, contributed to the design and development of the test program, and used QuatLab to explore candidate rules and space-time patterns.
+
+\textbf{Generative AI.} Generative AI (ChatGPT) carried out most of the research and writing. It formalized the experimental observations, derived the formulas, formulated the theorems, drafted the proofs and wrote the simulator and verification code. It also wrote the Korean manuscript, translated it into English, edited both editions and prepared the typesetting.
+
+\textbf{Review status.} The accompanying computational checks do not constitute independent third-party review. The mathematical arguments and novelty claims require external assessment.
+\end{document}
